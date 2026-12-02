@@ -28,6 +28,8 @@ try:
         page.goto(url)
         page.wait_for_function("document.querySelector('#solve').textContent==='Solve'",timeout=120000)
         assert page.locator('h1').inner_text()=='Numerical analogy on images: analogy-trained VAE'
+        assert page.locator('.step-heading h2').all_text_contents()==[
+            'Calculate a power', 'Write three digits', 'Result']
         assert page.locator('.recognized-digit').count()==3
         assert page.locator('.local-badge').count()==0
         page.click('#power-calculator button[type=submit]')
@@ -88,6 +90,7 @@ try:
         for letter,points in [('a',[(.5,.2),(.5,.8)]),
                               ('b',[(.25,.3),(.45,.2),(.65,.3),(.65,.4),(.25,.8),(.7,.8)]),
                               ('c',[(.25,.25),(.7,.25),(.45,.5),(.7,.65),(.55,.8),(.25,.75)])]:
+            page.locator('#draw-'+letter).scroll_into_view_if_needed()
             box=page.locator('#draw-'+letter).bounding_box()
             for i,(x,y) in enumerate(points):
                 page.mouse.move(box['x']+x*box['width'],box['y']+y*box['height'],steps=6)
@@ -100,11 +103,35 @@ try:
         page.fill('#power','1');page.click('#solve')
         page.wait_for_function("!document.querySelector('#solve').disabled")
         assert 'power = 1' in page.locator('#relation-summary').inner_text()
+        assert page.locator('#integer-note').is_hidden()  # 1:2::3:4 at p=1
+        page.fill('#power','2');page.click('#solve')
+        page.locator('#integer-note').wait_for(state='visible')
+        assert 'No integer solution' in page.locator('#integer-note').inner_text()
+        assert 'power = 2' in page.locator('#relation-summary').inner_text()
+        page.fill('#power','0.303794')
+        assert page.locator('#integer-note').is_hidden()
+        page.click('#solve')
+        page.wait_for_function("!document.querySelector('#solve').disabled")
+        assert page.locator('#integer-note').is_hidden()  # rounded power for 1:2::3:5
+        checks=page.evaluate('''async () => {
+          const {hasIntegerSolution}=await import('./power.js');
+          return [
+            hasIntegerSolution(1,2,4,0),
+            hasIntegerSolution(0,0,2,0),
+            hasIntegerSolution(0,2,4,-1),
+            hasIntegerSolution(1,2,2,-1),
+            hasIntegerSolution(1,8,9,1),
+            hasIntegerSolution(2,2,8,1.234567),
+            hasIntegerSolution(1,2,3,0.30379398195)
+          ];
+        }''')
+        assert checks==[True,True,False,False,False,True,True],checks
+        report['checks'].append('The no-integer-solution note tracks the current digits and power, including rounded calculator transfers.')
         for letter,value in zip('abcd',(1,4,7,8)):page.fill('#number-'+letter,str(value))
         page.click('#power-calculator button[type=submit]')
         left=page.locator('.workspace').bounding_box();right=page.locator('#results').bounding_box()
         assert abs(left['y']-right['y'])<1 and right['x']>left['x']+left['width']
-        assert right['y']+right['height']<900 and left['y']+left['height']<900
+        assert right['y']+right['height']<900 and left['y']+left['height']<900, (left, right)
         assert page.locator('.example-row').count()==0 and page.locator('.explanation').count()==0
         assert page.locator('.solve-bar button').count()==1
         page.screenshot(path=str(ROOT/'review/desktop.png'),full_page=True)

@@ -1,5 +1,5 @@
 import {Models,normalizeDrawing} from './inference.js';
-import {calculatePower} from './power.js';
+import {calculatePower,hasIntegerSolution} from './power.js';
 
 const $=s=>document.querySelector(s);
 const models=new Models();
@@ -22,7 +22,7 @@ function status(message='',error=false){
 }
 function changed(){
   revision++;pixels(output,null);$('#relation-summary').textContent='A : B :: C : ?';
-  $('#domain-note').hidden=true;status();
+  $('#integer-note').hidden=true;$('#domain-note').hidden=true;status();
 }
 function reset(state){
   clearTimeout(state.timer);state.version++;
@@ -90,6 +90,7 @@ async function solve(){
     states.forEach((state,i)=>{state.recognized.textContent=String(labels[i]);});
     pixels(output,result.valid?result.proposed:null);
     $('#relation-summary').textContent=`${labels[0]} : ${labels[1]} :: ${labels[2]} : ?   ·   power = ${Number(power.toPrecision(7))}`;
+    $('#integer-note').hidden=hasIntegerSolution(...labels,power);
     $('#domain-note').hidden=result.valid;
     $('#domain-note').textContent='No admissible latent solution. Try another power or handwriting.';
     return result;

@@ -41,7 +41,7 @@ export function calculatePower(a,b,c,d){
   if([a,b,c,d].some(v=>!Number.isFinite(v)||v<0))return {kind:'error',label:'Enter four nonnegative numbers.',message:'The order A : B :: C : D is preserved.'};
   let u=[a,d].sort((x,y)=>x-y),v=[b,c].sort((x,y)=>x-y);
   const hasZero=Math.min(a,b,c,d)===0;
-  if(u[0]===v[0]&&u[1]===v[1])return {kind:'multiple',label:hasZero?'Any nonnegative power':'Any real power',message:'The power is not unique. Choose a power above.'};
+  if(u[0]===v[0]&&u[1]===v[1])return {kind:'multiple',label:hasZero?'Any nonnegative power':'Any real power',message:'The power is not unique. Enter a power in step 2.'};
   if(u[0]===0&&v[0]===0)return uniqueResult(0,[a,b,c,d],'Both geometric means are zero.');
   if(u[0]>v[0]) [u,v]=[v,u];
   if(u[1]<=v[1]){
@@ -66,4 +66,22 @@ export function calculatePower(a,b,c,d){
   const power=(lo+hi)/2;
   if(!Number.isFinite(power)||Math.abs(f(power))>1e-8)return {kind:'error',label:'Could not resolve a stable finite power.',message:''};
   return uniqueResult(power,[a,b,c,d],Math.abs(power)>20?'The drawing demo accepts powers from −20 to 20.':'');
+}
+
+// A completion must be an MNIST digit. Accept the calculator's six-decimal
+// representation of a fractional power, as well as the unrounded power.
+export function hasIntegerSolution(a,b,c,power){
+  if(power<0&&[a,b,c].includes(0))return false;
+  for(let d=power<0?1:0;d<=9;d++){
+    const terms=[a,b,c,d];
+    if(Number.isInteger(power)){
+      if(isExactIntegerPower(terms,power))return true;
+      continue;
+    }
+    const result=calculatePower(...terms);
+    if(result.kind==='multiple')return true;
+    if(result.kind==='unique'&&
+       (Math.abs(result.power-power)<1e-10||Number(result.power.toFixed(6))===power))return true;
+  }
+  return false;
 }
