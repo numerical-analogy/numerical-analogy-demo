@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -26,9 +27,23 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website
+        id: upload
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
+      - name: Wait for the uploaded artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          for attempt in {1..15}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts"               --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id'               | grep -Fxq "$PAGES_ARTIFACT_ID"; then
+              exit 0
+            fi
+            sleep 4
+          done
+          echo "::error::The Pages artifact is still missing from the workflow's artifact list."
+          exit 1
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
