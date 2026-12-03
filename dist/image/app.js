@@ -1,5 +1,6 @@
 import {Models,normalizeDrawing} from './inference.js';
 import {calculatePower,hasIntegerSolution,mnistPowers} from './power.js';
+import {bindDrawing,paintImage} from './drawing.js';
 
 const $=s=>document.querySelector(s);
 const models=new Models();
@@ -12,25 +13,17 @@ for(const power of mnistPowers()){
   powerOptions.add(new Option(String(power),String(power)));
 }
 
-function pixels(canvas,data){
-  const ctx=canvas.getContext('2d'),img=ctx.createImageData(28,28);
-  for(let i=0;i<784;i++){
-    const v=data?Math.round(Math.max(0,Math.min(1,data[i]))*255):0;
-    img.data[i*4]=img.data[i*4+1]=img.data[i*4+2]=v;img.data[i*4+3]=255;
-  }
-  ctx.putImageData(img,0,0);
-}
 function status(message='',error=false){
   $('#status').textContent=message;$('#status').hidden=!message;
   $('#status').classList.toggle('error',error);
 }
 function changed(){
-  revision++;pixels(output,null);$('#relation-summary').textContent='';
+  revision++;paintImage(output,null);$('#relation-summary').textContent='';
   $('#integer-note').hidden=true;$('#domain-note').hidden=true;status();
 }
 function reset(state){
   clearTimeout(state.timer);state.version++;
-  const ctx=state.canvas.getContext('2d');ctx.fillStyle='black';ctx.fillRect(0,0,280,280);
+  paintImage(state.canvas);
   state.input=null;state.recognized.textContent='—';changed();
 }
 function recognize(state){
@@ -52,29 +45,18 @@ function scheduleRecognition(state,delay=120){
 document.querySelectorAll('.digit-card').forEach(card=>{
   const state={canvas:card.querySelector('.drawing'),recognized:card.querySelector('.recognized-digit'),version:0,timer:null};states.push(state);reset(state);
   card.querySelector('.clear').addEventListener('click',()=>{if(!busy)reset(state);});
-  let drawing=false,last=null;
-  const position=e=>{
-    const r=state.canvas.getBoundingClientRect();
-    return {x:(e.clientX-r.left)*280/r.width,y:(e.clientY-r.top)*280/r.height};
-  };
-  function stroke(point){
-    const ctx=state.canvas.getContext('2d');ctx.strokeStyle='white';ctx.fillStyle='white';
-    ctx.lineWidth=19;ctx.lineCap='round';ctx.lineJoin='round';
-    if(last){ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(point.x,point.y);ctx.stroke();}
-    else{ctx.beginPath();ctx.arc(point.x,point.y,9.5,0,Math.PI*2);ctx.fill();}
-    last=point;
-  }
-  state.canvas.addEventListener('pointerdown',e=>{
-    if(busy||drawing)return;
-    e.preventDefault();state.canvas.setPointerCapture(e.pointerId);
-    state.version++;state.input=null;state.recognized.textContent='…';changed();drawing=true;last=null;stroke(position(e));scheduleRecognition(state);
+  bindDrawing(state.canvas,{
+    enabled:()=>!busy,
+    onStroke(starting){
+      state.version++;
+      if(starting){state.input=null;state.recognized.textContent='…';changed();}
+      scheduleRecognition(state);
+    },
+    onEnd(){
+      state.input=normalizeDrawing(state.canvas);
+      scheduleRecognition(state,0);
+    },
   });
-  state.canvas.addEventListener('pointermove',e=>{if(drawing){state.version++;stroke(position(e));scheduleRecognition(state);}});
-  function finish(){
-    if(!drawing)return;drawing=false;last=null;state.input=normalizeDrawing(state.canvas);scheduleRecognition(state,0);
-  }
-  state.canvas.addEventListener('pointerup',finish);
-  state.canvas.addEventListener('pointercancel',finish);
 });
 $('#clear-all').addEventListener('click',()=>{if(!busy)states.forEach(reset);});
 function setPower(value){
@@ -103,7 +85,7 @@ async function solve(){
     const result=await models.solve(inputs,labels,power);
     if(revision!==runRevision){status('Inputs changed. Select Solve again.');return;}
     states.forEach((state,i)=>{state.recognized.textContent=String(labels[i]);});
-    pixels(output,result.valid?result.proposed:null);
+    paintImage(output,result.valid?result.proposed:null);
     $('#relation-summary').textContent=`${labels[0]} : ${labels[1]} :: ${labels[2]} : ?   ·   power = ${Number(power.toPrecision(7))}`;
     $('#integer-note').hidden=hasIntegerSolution(...labels,power);
     $('#domain-note').hidden=result.valid;
@@ -136,8 +118,6 @@ $('#use-power').addEventListener('click',()=>{
 
 async function initialize(){
   try{
-    for(let n=0;!globalThis.ort&&n<200;n++)await new Promise(r=>setTimeout(r,50));
-    if(!globalThis.ort)throw new Error('The inference runtime did not load. Reload the page.');
     await models.load((done,total)=>{$('#solve').textContent=`Loading ${done}/${total}…`;});
     ready=true;$('#solve').disabled=false;$('#solve').textContent='Solve';
     states.forEach(state=>{if(state.input)recognize(state);});

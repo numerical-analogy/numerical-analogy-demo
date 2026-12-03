@@ -36,14 +36,21 @@ Multiple powers, absent finite solutions and infinite limiting cases are reporte
 explicitly. Select **Use this power** to transfer a unique result to the drawing
 panel; the fourth calculator value is never passed to image inference.
 
+The Images page also includes a Kuzushiji-49 demo for vowel changes across
+hiragana. It loads a separate recognition and generation model on demand,
+with explicit consonant and vowel features in the generative latent code.
+The example images are from the [Kuzushiji-49 dataset](https://github.com/rois-codh/kmnist#kuzushiji-49)
+(CODH), adapted from the Kuzushiji Dataset (NIJL and others), under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 ## GitHub Pages
 
 In **Settings > Pages > Source**, select **GitHub Actions**. The included workflow
 publishes `dist/` on pushes to main. No build step, API key or inference backend is
 needed. Relative asset paths support project sites.
 
-The first download is approximately 44 MB. Only the proposed VAE and a digit
-classifier are included. All runtime files are hosted with the page. No analytics,
+The first download is approximately 44 MB. The MNIST VAE and digit classifier load on entry.
+The Kuzushiji models load when used. All runtime files are hosted with the page. No analytics,
 external inference API or handwriting upload is used.
 
 ## Development validation

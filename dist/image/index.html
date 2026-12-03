@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="vendor/ort.wasm.min.js"></script>
   <script type="module" src="app.js"></script>
+  <script type="module" src="kuzushiji.js"></script>
 </head>
 <body>
   <nav class="sitenav" aria-label="Demos"><div class="in"><a class="site" href="../">Numerical analogy</a><div class="tabs"><a href="../image/" aria-current="page">Images</a><a href="../speech/">Speech</a></div></div></nav>
@@ -57,6 +58,52 @@
         <p id="domain-note" class="domain-note" hidden></p>
       </section>
     </div>
+    <section id="kuzushiji" class="kana-demo" aria-labelledby="kana-heading">
+      <div class="kana-intro">
+        <h2 id="kana-heading">Kuzushiji-49</h2>
+        <p>Try a vowel change, such as く → こ and る → ?</p>
+      </div>
+      <div class="interaction-layout">
+        <section class="workspace" aria-labelledby="kana-draw-heading">
+          <div class="section-head">
+            <h3 id="kana-draw-heading">Write three kana</h3>
+            <button id="kana-example" class="text-button" type="button">Try an example</button>
+          </div>
+          <div class="inputs">
+            <div class="kana-card">
+              <div class="card-heading"><button type="button" class="clear text-button" aria-label="Clear first kana">Clear</button></div>
+              <canvas class="drawing" width="280" height="280" aria-label="Write the first kana"></canvas>
+              <output class="recognized-digit" aria-label="First recognized kana" aria-live="polite">—</output>
+            </div>
+            <span class="relation-separator" aria-hidden="true">:</span>
+            <div class="kana-card">
+              <div class="card-heading"><button type="button" class="clear text-button" aria-label="Clear second kana">Clear</button></div>
+              <canvas class="drawing" width="280" height="280" aria-label="Write the second kana"></canvas>
+              <output class="recognized-digit" aria-label="Second recognized kana" aria-live="polite">—</output>
+            </div>
+            <span class="relation-separator" aria-hidden="true">::</span>
+            <div class="kana-card">
+              <div class="card-heading"><button type="button" class="clear text-button" aria-label="Clear third kana">Clear</button></div>
+              <canvas class="drawing" width="280" height="280" aria-label="Write the third kana"></canvas>
+              <output class="recognized-digit" aria-label="Third recognized kana" aria-live="polite">—</output>
+            </div>
+          </div>
+          <div class="solve-bar kana-solve-bar">
+            <p id="kana-status" class="status" role="status"></p>
+            <button id="kana-solve" class="primary" type="button">Solve</button>
+          </div>
+        </section>
+        <section class="results" aria-labelledby="kana-result-heading">
+          <div class="section-head"><h3 id="kana-result-heading">Result</h3></div>
+          <div class="output-card">
+            <canvas id="kana-output" width="28" height="28" aria-label="Generated kana"></canvas>
+            <p id="kana-relation" aria-live="polite"></p>
+          </div>
+          <p id="kana-note" class="integer-note" role="status" hidden>The recognized characters do not form a vowel-change analogy.</p>
+        </section>
+      </div>
+      <p class="kana-credit"><strong>Data and example images.</strong> <a href="https://github.com/rois-codh/kmnist#kuzushiji-49">Kuzushiji-49</a> (CODH), adapted from the Kuzushiji Dataset (NIJL and others), <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. This browser demo uses a separately trained model with consonant and vowel features.</p>
+    </section>
   </main>
   <footer>
     <p><strong>Data.</strong> The analogy-trained VAE was trained on MNIST handwritten digits.

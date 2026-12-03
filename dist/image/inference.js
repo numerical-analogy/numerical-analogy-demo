@@ -50,20 +50,33 @@ export function normalizeDrawing(canvas) {
   return result;
 }
 
+let runtime;
+
+async function getRuntime(){
+  for(let n=0;!globalThis.ort&&n<200;n++)await new Promise(resolve=>setTimeout(resolve,50));
+  if(!globalThis.ort)throw new Error('The inference runtime did not load. Reload the page.');
+  const ort=globalThis.ort;
+  ort.env.wasm.numThreads=1;
+  ort.env.wasm.wasmPaths=new URL('./vendor/',import.meta.url).href;
+  return ort;
+}
+
+export async function loadSessions(folder,names,progress=()=>{}){
+  const ort=await (runtime??=getRuntime());
+  const sessions={};
+  for(let i=0;i<names.length;i++){
+    progress(i,names.length);
+    const name=names[i];
+    sessions[name]=await ort.InferenceSession.create(new URL(`./${folder}/${name}.onnx`,import.meta.url).href,
+      {executionProviders:['wasm'],graphOptimizationLevel:'all'});
+  }
+  progress(names.length,names.length);
+  return sessions;
+}
+
 export class Models {
-  async load(progress=()=>{}) {
-    // Single-thread WASM works on Pages without cross-origin isolation headers.
-    ort.env.wasm.numThreads=1;
-    ort.env.wasm.wasmPaths=new URL('./vendor/',import.meta.url).href;
-    this.sessions={};
-    const names=['classifier','proposed_encoder','proposed_decoder'];
-    for(let i=0;i<names.length;i++) {
-      progress(i,names.length);
-      const name=names[i];
-      this.sessions[name]=await ort.InferenceSession.create(new URL(`./models/${name}.onnx`,import.meta.url).href,
-        {executionProviders:['wasm'],graphOptimizationLevel:'all'});
-    }
-    progress(names.length,names.length);
+  async load(progress){
+    this.sessions=await loadSessions('models',['classifier','proposed_encoder','proposed_decoder'],progress);
   }
   async classify(images) {
     const result=await this.sessions.classifier.run({images:new ort.Tensor('float32',images,[images.length/784,1,28,28])});

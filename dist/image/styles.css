@@ -87,3 +87,13 @@ footer{padding:18px 16px}
 .number-fields input{padding:9px 6px}
 }
 .recognized-digit{display:block;text-align:center;font-size:1.2rem;line-height:1.4;font-weight:600;color:var(--accent);margin-top:8px;min-height:27px}
+
+.kana-demo{margin-top:36px;scroll-margin-top:72px}
+.kana-intro{margin-bottom:14px}
+.kana-intro h2{font-size:1.45rem}
+.kana-intro p,.kana-credit{margin:6px 0 0;color:var(--muted);font-size:.875rem}
+.kana-demo h3{margin:0;font-size:1.05rem}
+.kana-card{min-width:0}
+.kana-solve-bar .status{margin:0}
+.kana-credit{margin-top:14px}
+.kana-credit a{color:var(--accent)}
