@@ -33,6 +33,21 @@ try:
         assert page.locator('.step-number').all_text_contents()==['1','2','3']
         assert page.locator('#results-heading').inner_text()=='Result'
         assert page.locator('.recognized-digit').count()==3
+        assert page.locator('.card-heading h3, .number-fields label, .output-card h3').count()==0
+        assert page.locator('#power').get_attribute('type')=='text'
+        options=page.locator('#power-options option').evaluate_all('(options)=>options.slice(1).map(o=>Number(o.value))')
+        assert options==sorted({round(ref['power'],6) for ref in power_refs})
+        assert len(options)==153
+        negative_power=page.locator('#power-options option').nth(1).get_attribute('value')
+        assert float(negative_power)<0
+        page.select_option('#power-options',negative_power)
+        assert page.input_value('#power')==negative_power
+        assert 'A small CNN recognizes the three digits you draw.' in page.locator('footer').inner_text()
+        page.fill('#power','0.425')
+        page.press('#power','ArrowUp')
+        assert page.input_value('#power')=='0.425'
+        assert page.input_value('#power-options')==''
+        report['checks'].append('Power accepts free-form decimals and all 153 distinct MNIST powers.')
         assert page.locator('.local-badge').count()==0
         page.click('#power-calculator button[type=submit]')
         assert page.locator('#calculator-result').inner_text()=='power = 2'
@@ -88,7 +103,7 @@ try:
         page.fill('#number-d','');page.click('#power-calculator button[type=submit]')
         assert 'Enter four' in page.locator('#calculator-result').inner_text()
         report['checks'].append('Calculator result transfers to the power field; edits invalidate the old result; empty fields are rejected.')
-        page.click('#solve');assert 'Draw a digit' in page.locator('#status').inner_text()
+        page.click('#solve');assert 'Write three digits' in page.locator('#status').inner_text()
         for letter,points in [('a',[(.5,.2),(.5,.8)]),
                               ('b',[(.25,.3),(.45,.2),(.65,.3),(.65,.4),(.25,.8),(.7,.8)]),
                               ('c',[(.25,.25),(.7,.25),(.45,.5),(.7,.65),(.55,.8),(.25,.75)])]:
@@ -102,7 +117,7 @@ try:
         recognized=page.locator('.recognized-digit').all_text_contents()
         assert recognized==['1','2','3'],recognized
         report['checks'].append('Recognized digits appear below all three canvases before Solve is clicked.')
-        page.fill('#power','1');page.click('#solve')
+        page.select_option('#power-options','1');page.click('#solve')
         page.wait_for_function("!document.querySelector('#solve').disabled")
         assert 'power = 1' in page.locator('#relation-summary').inner_text()
         assert page.locator('#integer-note').is_hidden()  # 1:2::3:4 at p=1
@@ -139,13 +154,15 @@ try:
         page.screenshot(path=str(ROOT/'review/desktop.png'),full_page=True)
         report['checks'].append('Handwriting is recognized and solved; input and result are side by side and visible within a 900px-high desktop viewport.')
         page.fill('#power','21');page.click('#solve');assert 'between' in page.locator('#status').inner_text()
-        page.click('#clear-all');assert page.locator('#relation-summary').inner_text()=='A : B :: C : ?'
+        page.click('#clear-all');assert page.locator('#relation-summary').inner_text()==''
         assert page.locator('.recognized-digit').all_text_contents()==['—','—','—']
         mobile=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
         mp=mobile.new_page();mp.goto(url)
         mp.wait_for_function("document.querySelector('#solve').textContent==='Solve'",timeout=120000)
         mp.click('#power-calculator button[type=submit]')
         assert '2' in mp.locator('#calculator-result').inner_text()
+        mp.select_option('#power-options','0.303794')
+        assert mp.input_value('#power')=='0.303794'
         assert mp.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
         mp.screenshot(path=str(ROOT/'review/mobile.png'),full_page=True)
         report['checks'].append('Phone layout has no horizontal overflow; calculator works on mobile.')

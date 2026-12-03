@@ -38,7 +38,7 @@ function uniqueResult(power,values,message=''){
   return {kind:'unique',power:exact?integer:power,exact,message};
 }
 export function calculatePower(a,b,c,d){
-  if([a,b,c,d].some(v=>!Number.isFinite(v)||v<0))return {kind:'error',label:'Enter four nonnegative numbers.',message:'The order A : B :: C : D is preserved.'};
+  if([a,b,c,d].some(v=>!Number.isFinite(v)||v<0))return {kind:'error',label:'Enter four nonnegative numbers.',message:'Use the numbers in the displayed order.'};
   let u=[a,d].sort((x,y)=>x-y),v=[b,c].sort((x,y)=>x-y);
   const hasZero=Math.min(a,b,c,d)===0;
   if(u[0]===v[0]&&u[1]===v[1])return {kind:'multiple',label:hasZero?'Any nonnegative power':'Any real power',message:'The power is not unique. Enter a power in step 2.'};
@@ -66,6 +66,24 @@ export function calculatePower(a,b,c,d){
   const power=(lo+hi)/2;
   if(!Number.isFinite(power)||Math.abs(f(power))>1e-8)return {kind:'error',label:'Could not resolve a stable finite power.',message:''};
   return uniqueResult(power,[a,b,c,d],Math.abs(power)>20?'The drawing demo accepts powers from −20 to 20.':'');
+}
+
+// The MNIST evaluation enumerates all 210 increasing quadruples of distinct digits.
+export function mnistPowers(){
+  const powers=new Set();
+  for(let a=0;a<=6;a++){
+    for(let b=a+1;b<=7;b++){
+      for(let c=b+1;c<=8;c++){
+        for(let d=c+1;d<=9;d++){
+          const result=calculatePower(a,b,c,d);
+          if(result.kind==='unique'&&Math.abs(result.power)<=20){
+            powers.add(Number(result.power.toFixed(6)));
+          }
+        }
+      }
+    }
+  }
+  return Array.from(powers).sort((a,b)=>a-b);
 }
 
 // A completion must be an MNIST digit. Accept the calculator's six-decimal

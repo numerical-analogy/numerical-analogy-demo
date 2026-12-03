@@ -1,5 +1,5 @@
 import {Models,normalizeDrawing} from './inference.js';
-import {calculatePower,hasIntegerSolution} from './power.js';
+import {calculatePower,hasIntegerSolution,mnistPowers} from './power.js';
 
 const $=s=>document.querySelector(s);
 const models=new Models();
@@ -7,6 +7,10 @@ let ready=false,busy=false,revision=0,lastCalculation=null;
 let recognitionQueue=Promise.resolve();
 const states=[];
 const output=$('#proposed-output');
+const powerInput=$('#power'),powerOptions=$('#power-options');
+for(const power of mnistPowers()){
+  powerOptions.add(new Option(String(power),String(power)));
+}
 
 function pixels(canvas,data){
   const ctx=canvas.getContext('2d'),img=ctx.createImageData(28,28);
@@ -21,7 +25,7 @@ function status(message='',error=false){
   $('#status').classList.toggle('error',error);
 }
 function changed(){
-  revision++;pixels(output,null);$('#relation-summary').textContent='A : B :: C : ?';
+  revision++;pixels(output,null);$('#relation-summary').textContent='';
   $('#integer-note').hidden=true;$('#domain-note').hidden=true;status();
 }
 function reset(state){
@@ -73,15 +77,26 @@ document.querySelectorAll('.digit-card').forEach(card=>{
   state.canvas.addEventListener('pointercancel',finish);
 });
 $('#clear-all').addEventListener('click',()=>{if(!busy)states.forEach(reset);});
-$('#power').addEventListener('input',changed);
+function setPower(value){
+  powerInput.value=String(value);
+  powerOptions.value=powerInput.value;
+  if(powerOptions.selectedIndex===-1)powerOptions.selectedIndex=0;
+  changed();
+}
+powerInput.addEventListener('input',()=>{
+  powerOptions.selectedIndex=0;
+  changed();
+});
+powerOptions.addEventListener('change',()=>setPower(powerOptions.value));
 
 async function solve(){
   if(!ready||busy)return;
   const runRevision=revision;
   try{
-    if(states.some(s=>!s.input))throw new Error('Draw a digit in A, B and C.');
-    const raw=$('#power').value.trim(),power=Number(raw);
-    if(!raw||!Number.isFinite(power)||Math.abs(power)>20)throw new Error('Enter a power between −20 and 20.');
+    if(states.some(s=>!s.input))throw new Error('Write three digits.');
+    const raw=powerInput.value.trim(),power=Number(raw);
+    const decimal=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+    if(!decimal.test(raw)||!Number.isFinite(power)||Math.abs(power)>20)throw new Error('Enter a power between −20 and 20.');
     busy=true;$('#solve').disabled=true;$('#solve').textContent='Solving…';status();
     const inputs=new Float32Array(2352);states.forEach((s,i)=>inputs.set(s.input,i*784));
     const guesses=await models.classify(inputs),labels=guesses.map(g=>g.digit);
@@ -116,7 +131,7 @@ $('#power-calculator').addEventListener('submit',event=>{
 });
 $('#use-power').addEventListener('click',()=>{
   if(lastCalculation?.kind!=='unique'||busy)return;
-  $('#power').value=Number(lastCalculation.power.toFixed(6));changed();$('#power').focus();
+  setPower(Number(lastCalculation.power.toFixed(6)));powerInput.focus();
 });
 
 async function initialize(){

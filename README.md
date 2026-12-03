@@ -20,7 +20,8 @@ The server serves static files only. Handwriting and inference stay in the brows
 
 On the Images page, use the power calculator or enter a power directly.
 Draw one digit in each of the three canvases. The classifier estimates the input
-labels automatically. Enter a finite power from -20 to 20 and select Solve.
+labels automatically. Enter a finite power from -20 to 20 or select one of the
+153 MNIST powers, then select Solve.
 The generated image appears beside the drawing area. The decoder receives no
 target image or target digit label. If the latent solution is inadmissible, the
 page reports this instead of showing a valid completion. A separate red notice
