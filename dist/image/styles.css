@@ -27,8 +27,13 @@ h2{font-size:1.15rem;margin:0}
 .power-control{display:flex;align-items:center;gap:12px}
 .power-control label{font-size:.95rem;font-weight:600}
 input,select{border:1.5px solid var(--input-line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 10px;min-width:0}
-#power{width:132px}
-#power-options{max-width:100%;cursor:pointer}
+.power-picker{position:relative;width:min(175px,48vw)}
+.power-picker input{width:100%;padding-right:36px}
+.power-toggle{position:absolute;top:0;right:0;bottom:0;width:34px;border:0;border-radius:0 10px 10px 0;background:transparent;color:var(--ink)}
+.power-toggle:hover{background:var(--cell)}
+.power-options{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:2;margin:0;padding:4px;max-height:210px;overflow:auto;list-style:none;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--shadow)}
+.power-options li{padding:5px 9px;border-radius:5px;cursor:pointer;font-size:.9rem}
+.power-options li:hover,.power-options li[aria-selected="true"]{background:var(--accent-soft);color:var(--accent)}
 .primary{border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:11px 24px;font-size:.95rem;font-weight:600;white-space:nowrap}
 .primary:hover{background:var(--accent-hover)}
 .status{font-size:.875rem;color:var(--muted);margin:16px 0 0}
@@ -60,7 +65,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .relation-separator{font-size:1.1rem}
 .output-card canvas{max-width:165px}
 .solve-bar{gap:8px}
-#power{width:104px}
+.power-picker{width:min(150px,44vw)}
 .power-control{gap:8px}
 .primary{padding:10px 16px}
 }
@@ -95,3 +100,14 @@ footer{padding:18px 16px}
 .kana-demo h3{margin:0;font-size:1.05rem}
 .kana-card{min-width:0}
 .kana-solve-bar .status{margin:0}
+
+.intro{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.intro h1{flex:1 1 360px}
+#open-tutorial{margin-top:5px}
+#tutorial{width:min(1120px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:20px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+#tutorial::backdrop{background:rgb(23 13 17 / 55%)}
+.tutorial-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#tutorial-step{margin:12px 0;color:var(--muted);min-height:1.5em}
+#tutorial-preview .power-options{top:auto;bottom:calc(100% + 4px)}
+#tutorial-preview .pressed{outline:3px solid var(--accent-line);outline-offset:3px}
+@media(max-width:480px){#tutorial{padding:12px}}

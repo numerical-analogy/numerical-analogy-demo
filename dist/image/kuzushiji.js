@@ -3,7 +3,7 @@ import {bindDrawing,paintImage} from './drawing.js';
 
 const section=document.querySelector('.kana-demo');
 const $=selector=>section.querySelector(selector);
-const example=$('#kana-example'),solve=$('#kana-solve'),status=$('#kana-status');
+const clearAll=$('#kana-clear-all'),solve=$('#kana-solve'),status=$('#kana-status');
 const output=$('#kana-output'),relation=$('#kana-relation'),note=$('#kana-note');
 
 let loadPromise,recognitionQueue=Promise.resolve();
@@ -14,7 +14,7 @@ function load(){
   if(!loadPromise){
     const url=new URL('./kana/metadata.json',import.meta.url);
     const metadata=fetch(url).then(response=>{
-      if(!response.ok)throw new Error('Could not load the kana examples.');
+      if(!response.ok)throw new Error('Could not load the kana data.');
       return response.json();
     });
     const sessions=loadSessions('kana',['classifier','encoder','decoder']);
@@ -48,6 +48,14 @@ function resetOutput(){
   status.classList.remove('error');
 }
 
+function clear(state){
+  clearTimeout(state.timer);
+  state.version++;
+  state.image=null;
+  paintImage(state.canvas);
+  state.label.textContent='—';
+}
+
 function recognize(state){
   const version=state.version;
   recognitionQueue=recognitionQueue.catch(()=>{}).then(async()=>{
@@ -74,11 +82,7 @@ section.querySelectorAll('.kana-card').forEach(card=>{
   paintImage(canvas);
   card.querySelector('.clear').addEventListener('click',()=>{
     if(busy)return;
-    clearTimeout(state.timer);
-    state.version++;
-    state.image=null;
-    paintImage(canvas);
-    label.textContent='—';
+    clear(state);
     resetOutput();
   });
   bindDrawing(canvas,{
@@ -109,27 +113,19 @@ function canChangeVowel(metadata,labels){
     Object.values(metadata.features).some(f=>f.row===third.row&&f.vowel===second.vowel);
 }
 
-async function run(showExample){
+async function run(){
   if(busy)return;
-  if(!showExample&&states.some(state=>!state.image)){
-    status.textContent='Write three kana or try the example.';
+  if(states.some(state=>!state.image)){
+    status.textContent='Write three kana.';
     status.classList.add('error');
     return;
   }
-  busy=solve.disabled=example.disabled=true;
+  busy=solve.disabled=clearAll.disabled=true;
   resetOutput();
   const currentRevision=revision;
   status.textContent='Loading model…';
   try{
     const [metadata,sessions]=await load();
-    if(showExample){
-      states.forEach((state,i)=>{
-        clearTimeout(state.timer);
-        state.version++;
-        state.image=Float32Array.from(atob(metadata.example.images[i]),value=>value.charCodeAt(0)/255);
-        paintImage(state.canvas,state.image);
-      });
-    }
     status.textContent='Solving…';
     const images=states.map(state=>state.image);
     const labels=await classify(sessions,images);
@@ -152,10 +148,14 @@ async function run(showExample){
     status.textContent=error.message;
     status.classList.add('error');
   }finally{
-    busy=solve.disabled=example.disabled=false;
+    busy=solve.disabled=clearAll.disabled=false;
   }
 }
 
 paintImage(output);
-example.addEventListener('click',()=>run(true));
-solve.addEventListener('click',()=>run(false));
+clearAll.addEventListener('click',()=>{
+  if(busy)return;
+  states.forEach(clear);
+  resetOutput();
+});
+solve.addEventListener('click',run);

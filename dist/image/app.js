@@ -1,6 +1,7 @@
 import {Models,normalizeDrawing} from './inference.js';
 import {calculatePower,hasIntegerSolution,mnistPowers} from './power.js';
 import {bindDrawing,paintImage} from './drawing.js';
+import {bindPowerPicker} from './power-picker.js';
 
 const $=s=>document.querySelector(s);
 const models=new Models();
@@ -8,10 +9,8 @@ let ready=false,busy=false,revision=0,lastCalculation=null;
 let recognitionQueue=Promise.resolve();
 const states=[];
 const output=$('#proposed-output');
-const powerInput=$('#power'),powerOptions=$('#power-options');
-for(const power of mnistPowers()){
-  powerOptions.add(new Option(String(power),String(power)));
-}
+const powerInput=$('#power');
+const setPower=bindPowerPicker($('.power-picker'),mnistPowers(),changed);
 
 function status(message='',error=false){
   $('#status').textContent=message;$('#status').hidden=!message;
@@ -59,18 +58,6 @@ document.querySelectorAll('.digit-card').forEach(card=>{
   });
 });
 $('#clear-all').addEventListener('click',()=>{if(!busy)states.forEach(reset);});
-function setPower(value){
-  powerInput.value=String(value);
-  powerOptions.value=powerInput.value;
-  if(powerOptions.selectedIndex===-1)powerOptions.selectedIndex=0;
-  changed();
-}
-powerInput.addEventListener('input',()=>{
-  powerOptions.selectedIndex=0;
-  changed();
-});
-powerOptions.addEventListener('change',()=>setPower(powerOptions.value));
-
 async function solve(){
   if(!ready||busy)return;
   const runRevision=revision;
@@ -123,5 +110,5 @@ async function initialize(){
     states.forEach(state=>{if(state.input)recognize(state);});
   }catch(error){status(`Model loading failed: ${error.message}`,true);$('#solve').textContent='Reload to retry';}
 }
-initialize();
+export const modelReady=initialize();
 export {models,solve};

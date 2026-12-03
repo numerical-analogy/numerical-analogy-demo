@@ -39,7 +39,7 @@ panel; the fourth calculator value is never passed to image inference.
 The Images page also includes a Kuzushiji-49 demo for vowel changes across
 hiragana. It loads a separate recognition and generation model on demand,
 with explicit consonant and vowel features in the generative latent code.
-The example images are from the [Kuzushiji-49 dataset](https://github.com/rois-codh/kmnist#kuzushiji-49)
+The kana models were trained on the [Kuzushiji-49 dataset](https://github.com/rois-codh/kmnist#kuzushiji-49)
 (CODH), adapted from the Kuzushiji Dataset (NIJL and others), under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 

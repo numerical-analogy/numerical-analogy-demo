@@ -35,18 +35,21 @@ try:
         assert page.locator('.digit-card .recognized-digit').count()==3
         assert page.locator('.card-heading h3, .number-fields label, .output-card h3').count()==0
         assert page.locator('#power').get_attribute('type')=='text'
-        options=page.locator('#power-options option').evaluate_all('(options)=>options.slice(1).map(o=>Number(o.value))')
+        options=page.locator('#power-options li').evaluate_all('(options)=>options.map(o=>Number(o.textContent))')
         assert options==sorted({round(ref['power'],6) for ref in power_refs})
         assert len(options)==153
-        negative_power=page.locator('#power-options option').nth(1).get_attribute('value')
+        negative_power=page.locator('#power-options li').first.text_content()
         assert float(negative_power)<0
-        page.select_option('#power-options',negative_power)
+        page.click('.power-toggle')
+        page.get_by_role('option',name=negative_power,exact=True).click()
         assert page.input_value('#power')==negative_power
         assert 'A small CNN recognizes the three digits you draw.' in page.locator('footer').inner_text()
         page.fill('#power','0.425')
         page.press('#power','ArrowUp')
         assert page.input_value('#power')=='0.425'
-        assert page.input_value('#power-options')==''
+        assert page.locator('#power').get_attribute('aria-activedescendant')
+        page.press('#power','Escape')
+        assert page.locator('#power-options').is_hidden()
         report['checks'].append('Power accepts free-form decimals and all 153 distinct MNIST powers.')
         assert page.locator('.local-badge').count()==0
         page.click('#power-calculator button[type=submit]')
@@ -117,7 +120,9 @@ try:
         recognized=page.locator('.digit-card .recognized-digit').all_text_contents()
         assert recognized==['1','2','3'],recognized
         report['checks'].append('Recognized digits appear below all three canvases before Solve is clicked.')
-        page.select_option('#power-options','1');page.click('#solve')
+        page.fill('#power','1')
+        page.get_by_role('option',name='1',exact=True).click()
+        page.click('#solve')
         page.wait_for_function("!document.querySelector('#solve').disabled")
         assert 'power = 1' in page.locator('#relation-summary').inner_text()
         assert page.locator('#integer-note').is_hidden()  # 1:2::3:4 at p=1
@@ -150,49 +155,57 @@ try:
         assert abs(left['y']-right['y'])<1 and right['x']>left['x']+left['width']
         assert right['y']+right['height']<900 and left['y']+left['height']<900, (left, right)
         assert page.locator('.example-row').count()==0 and page.locator('.explanation').count()==0
-        assert page.locator('.solve-bar button').count()==2
+        assert page.locator('.solve-bar .primary').count()==2
         page.screenshot(path=str(ROOT/'review/desktop.png'),full_page=True)
         report['checks'].append('Handwriting is recognized and solved; input and result are side by side and visible within a 900px-high desktop viewport.')
         page.fill('#power','21');page.click('#solve');assert 'between' in page.locator('#status').inner_text()
         page.click('#clear-all');assert page.locator('#relation-summary').inner_text()==''
         assert page.locator('.digit-card .recognized-digit').all_text_contents()==['—','—','—']
         assert not any('/kana/' in request for request in requests)
-        page.click('#kana-example')
-        page.wait_for_function("document.querySelector('#kana-relation').textContent.includes('る')",timeout=120000)
-        assert page.locator('.kana-card output').all_text_contents()==['く','こ','る']
-        assert page.locator('#kana-note').is_hidden()
-        assert page.evaluate('''() => {
-          const values=document.querySelector('#kana-output').getContext('2d').getImageData(0,0,28,28).data;
-          return values.some((value,i)=>i%4===0&&value>96);
-        }''')
-        assert page.evaluate('''async () => {
-          const {loadSessions}=await import('./inference.js');
-          const {classifier}=await loadSessions('kana',['classifier']);
-          const rgba=document.querySelector('#kana-output').getContext('2d').getImageData(0,0,28,28).data;
-          const batch=new Float32Array(3*784);
-          for(let i=0;i<784;i++)batch[i]=rgba[4*i]/255;
-          const row=(await classifier.run({
-            images:new ort.Tensor('float32',batch,[3,1,28,28]),
-          })).logits.data.subarray(0,49);
-          const metadata=await (await fetch('./kana/metadata.json')).json();
-          return metadata.characters[row.indexOf(Math.max(...row))]==='ろ';
-        }''')
-        page.locator('.kana-demo').screenshot(path=str(ROOT/'review/kuzushiji.png'))
+        kana_paths=[[(.65,.19),(.28,.48),(.65,.78)],
+                    [(.28,.32),(.67,.36),(.61,.53),(.33,.72),(.66,.74)],
+                    [(.3,.26),(.6,.25),(.37,.58),(.61,.55),(.68,.68),(.53,.82),(.42,.75),(.5,.66)]]
+        for index, points in enumerate(kana_paths):
+            canvas=page.locator('.kana-card canvas').nth(index)
+            canvas.scroll_into_view_if_needed()
+            box=canvas.bounding_box()
+            for i,(x,y) in enumerate(points):
+                page.mouse.move(box['x']+x*box['width'],box['y']+y*box['height'],steps=6)
+                if i==0:page.mouse.down()
+            page.mouse.up()
+        page.wait_for_function("Array.from(document.querySelectorAll('.kana-card output')).every(el=>!['—','…'].includes(el.textContent))",timeout=120000)
         page.click('#kana-solve')
-        page.wait_for_function("document.querySelector('#kana-relation').textContent.includes('る')")
-        page.locator('.kana-card .clear').first.click()
+        page.wait_for_function("document.querySelector('#kana-relation').textContent.includes('::')")
+        page.click('#kana-clear-all')
+        assert page.locator('.kana-card output').all_text_contents()==['—','—','—']
         assert page.locator('#kana-relation').inner_text()==''
-        report['checks'].append('The lazy-loaded Kuzushiji example recognizes three kana and renders a completion.')
+        assert page.locator('#kana-example').count()==0
+        report['checks'].append('Kuzushiji recognizes handwriting, solves, and clears all canvases.')
+
+        page.click('#open-tutorial')
+        assert page.locator('#tutorial-preview .interaction-layout').count()==1
+        assert page.locator('#tutorial-preview .power-picker').count()==1
+        assert page.get_by_role('button',name='Replay').count()==0
+        page.wait_for_function("!document.querySelector('#tutorial-power-options').hidden")
+        page.wait_for_function("document.querySelector('#tutorial-power').value==='0.303794'")
+        page.wait_for_function("document.querySelector('#tutorial-step').textContent.includes('Result')")
+        assert page.locator('#tutorial-step').inner_text()=='Result: 1 : 2 :: 3 : 5'
+        page.locator('#tutorial').screenshot(path=str(ROOT/'review/tutorial-current.png'))
+        page.wait_for_function("document.querySelector('#tutorial-step').textContent==='Write three digits'")
+        page.keyboard.press('Escape')
+        assert page.locator('#tutorial').is_hidden()
+        assert page.locator('#mnist-interaction .digit-card output').all_text_contents()==['—','—','—']
+        report['checks'].append('The live-layout tutorial generates a result, loops automatically, and leaves the main canvases clear.')
         mobile=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
         mp=mobile.new_page();mp.goto(url)
         mp.wait_for_function("document.querySelector('#solve').textContent==='Solve'",timeout=120000)
         mp.click('#power-calculator button[type=submit]')
         assert '2' in mp.locator('#calculator-result').inner_text()
-        mp.select_option('#power-options','0.303794')
+        mp.click('.power-toggle')
+        mp.get_by_role('option',name='0.303794',exact=True).click()
         assert mp.input_value('#power')=='0.303794'
-        mp.click('#kana-example')
-        mp.wait_for_function("document.querySelector('#kana-relation').textContent.includes('る')",timeout=120000)
-        assert mp.locator('.kana-card output').all_text_contents()==['く','こ','る']
+        mp.click('#kana-clear-all')
+        assert mp.locator('.kana-card output').all_text_contents()==['—','—','—']
         assert mp.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
         mp.screenshot(path=str(ROOT/'review/mobile.png'),full_page=True)
         report['checks'].append('Phone layout has no horizontal overflow; calculator works on mobile.')
