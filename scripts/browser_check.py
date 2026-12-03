@@ -29,7 +29,9 @@ try:
         page.wait_for_function("document.querySelector('#solve').textContent==='Solve'",timeout=120000)
         assert page.locator('h1').inner_text()=='Numerical analogy on images: analogy-trained VAE'
         assert page.locator('.step-heading h2').all_text_contents()==[
-            'Calculate a power', 'Write three digits', 'Result']
+            'Calculate a power', 'Write three digits']
+        assert page.locator('.step-number').all_text_contents()==['1','2']
+        assert page.locator('#results-heading').inner_text()=='Result'
         assert page.locator('.recognized-digit').count()==3
         assert page.locator('.local-badge').count()==0
         page.click('#power-calculator button[type=submit]')
