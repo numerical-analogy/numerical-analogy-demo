@@ -45,7 +45,12 @@ input,select{border:1.5px solid var(--input-line);background:var(--surface);colo
 .status{font-size:.875rem;color:var(--muted);margin:16px 0 0}
 .status.error{color:var(--error)}
 #timing{font-size:.8rem;color:var(--muted)}
-.results{display:flex;flex-direction:column}
+.results{display:flex;flex-direction:column;container-type:inline-size}
+.results .step-heading h2{
+  white-space:nowrap;
+  /* Reserve room for the step number and its gap in narrow result cards. */
+  font-size:min(1.15rem, calc((100cqw - 36px) / 11))
+}
 .output-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;flex:1}
 .output-card canvas{display:block;width:100%;height:auto;aspect-ratio:1;background:#080d16;border:1px solid #18243a;border-radius:10px;image-rendering:pixelated}
 .output-card p:empty{display:none}
