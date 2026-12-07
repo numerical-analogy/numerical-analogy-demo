@@ -205,9 +205,8 @@ try:
 
         assert not any('/kana/' in request for request in requests)
         kana_paths=[[(.65,.19),(.28,.48),(.65,.78)],
-                    [(.28,.32),(.67,.36),(.61,.53),(.33,.72),(.66,.74)],
-                    [(.3,.26),(.6,.25),(.37,.58),(.61,.55),(.68,.68),(.53,.82),(.42,.75),(.5,.66)]]
-        for index, points in enumerate(kana_paths):
+                    [(.28,.32),(.67,.36),(.61,.53),(.33,.72),(.66,.74)]]
+        def draw_kana(index, points):
             canvas=page.locator('.kana-card canvas').nth(index)
             canvas.scroll_into_view_if_needed()
             box=canvas.bounding_box()
@@ -215,16 +214,30 @@ try:
                 page.mouse.move(box['x']+x*box['width'],box['y']+y*box['height'],steps=6)
                 if i==0:page.mouse.down()
             page.mouse.up()
-        page.wait_for_function("Array.from(document.querySelectorAll('.kana-card output')).every(el=>!['—','…'].includes(el.textContent))",timeout=120000)
-        kana_before_solve=page.locator('#kana-output').bounding_box()
-        page.click('#kana-solve')
-        page.wait_for_function("document.querySelector('#kana-relation').textContent.includes('::')")
-        assert page.locator('#kana-output').bounding_box()==kana_before_solve
+
+        def solve_kana():
+            page.wait_for_function("Array.from(document.querySelectorAll('.kana-card output')).every(el=>!['—','…'].includes(el.textContent))",timeout=120000)
+            before=page.locator('#kana-output').bounding_box()
+            page.click('#kana-solve')
+            page.wait_for_function("!document.querySelector('#kana-solve').disabled")
+            assert page.locator('#kana-output').bounding_box()==before
+            assert '::' in page.locator('#kana-relation').inner_text()
+            return page.locator('#kana-output').evaluate('''canvas =>
+              canvas.getContext('2d').getImageData(0,0,28,28).data.some((value,i)=>i%4===0&&value>0)''')
+
+        for index,points in enumerate((kana_paths[0],kana_paths[0],kana_paths[1])):
+            draw_kana(index,points)
+        assert solve_kana()
+        assert page.locator('#kana-note').is_hidden()
+        page.locator('.kana-card .clear').nth(1).click()
+        draw_kana(1,kana_paths[1])
+        assert not solve_kana()
+        assert page.locator('#kana-note').inner_text()=='No image generated.'
         page.click('#kana-clear-all')
         assert page.locator('.kana-card output').all_text_contents()==['—','—','—']
         assert page.locator('#kana-relation').inner_text()==''
         assert page.locator('#kana-example').count()==0
-        report['checks'].append('Kuzushiji recognizes handwriting, solves, and clears all canvases.')
+        report['checks'].append('Kuzushiji generates only for valid analogies and keeps the result blank for invalid ones.')
 
         page.click('#open-tutorial')
         assert page.locator('#tutorial-preview .interaction-layout').count()==1

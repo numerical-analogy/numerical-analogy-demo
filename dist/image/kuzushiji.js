@@ -128,6 +128,15 @@ async function run(){
     status.textContent='Solving…';
     const images=states.map(state=>state.image);
     const labels=await classify(sessions,images);
+    if(currentRevision!==revision)return;
+    const characters=labels.map(label=>metadata.characters[label]);
+    states.forEach((state,i)=>state.label.textContent=characters[i]);
+    relation.textContent=`${characters[0]} : ${characters[1]} :: ${characters[2]} : ?`;
+    if(!canChangeVowel(metadata,labels)){
+      note.hidden=false;
+      status.textContent='';
+      return;
+    }
     const input=new Float32Array(2352);
     images.forEach((image,i)=>input.set(image,i*784));
     const means=(await sessions.encoder.run({
@@ -137,11 +146,7 @@ async function run(){
     const latent=Float32Array.from(means.subarray(0,32),(_,i)=>means[32+i]+means[64+i]-means[i]);
     const result=(await sessions.decoder.run({latent:new ort.Tensor('float32',latent,[1,32])})).image.data;
     if(currentRevision!==revision)return;
-    const characters=labels.map(label=>metadata.characters[label]);
-    states.forEach((state,i)=>state.label.textContent=characters[i]);
     paintImage(output,result);
-    relation.textContent=`${characters[0]} : ${characters[1]} :: ${characters[2]} : ?`;
-    note.hidden=canChangeVowel(metadata,labels);
     status.textContent='';
   }catch(error){
     status.textContent=error.message;
