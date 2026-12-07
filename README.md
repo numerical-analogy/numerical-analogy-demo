@@ -19,14 +19,13 @@ The server serves static files only. Handwriting and inference stay in the brows
 ## Use
 
 On the Images page, use the power calculator or enter a power directly.
-Draw one digit in each of the three canvases. The classifier estimates the input
-labels automatically. Enter a finite power from -20 to 20 or select one of the
+Draw one digit in each canvas or select a digit to display one of three images
+from the MNIST test set. The classifier estimates labels for handwritten input. Enter a finite power from -20 to 20 or select one of the
 153 MNIST powers, then select Solve.
 The generated image appears beside the drawing area. The decoder receives no
 target image or target digit label. If the latent solution is inadmissible, the
-page reports this instead of showing a valid completion. A separate red notice
-indicates when the recognized digits and power have no integer solution from 0
-to 9, even if the VAE generates an approximate completion.
+page reports this instead of showing a valid completion. If the digits and power have no integer solution from 0 to 9, the result stays
+blank and the page shows “No image generated.”
 
 The calculator preserves the entered relation A : B :: C : D and solves
 m_p(A,D) = m_p(B,C). It supports fractional and negative powers for positive inputs,

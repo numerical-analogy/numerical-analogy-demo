@@ -21,7 +21,7 @@ export function paintImage(canvas,pixels){
   }
 }
 
-export function bindDrawing(canvas,{enabled,onStroke,onEnd}){
+export function bindDrawing(canvas,{enabled,onStart,onStroke,onEnd}){
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
   let activePointer=null,last=null;
 
@@ -49,6 +49,7 @@ export function bindDrawing(canvas,{enabled,onStroke,onEnd}){
     event.preventDefault();
     activePointer=event.pointerId;
     canvas.setPointerCapture(activePointer);
+    onStart?.();
     stroke(event);
     onStroke(true);
   });

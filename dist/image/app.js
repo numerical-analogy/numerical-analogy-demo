@@ -6,7 +6,7 @@ import {bindPowerPicker} from './power-picker.js';
 const $=s=>document.querySelector(s);
 const models=new Models();
 let ready=false,busy=false,revision=0,lastCalculation=null;
-let recognitionQueue=Promise.resolve();
+let recognitionQueue=Promise.resolve(),sampleLibrary;
 const states=[];
 const output=$('#proposed-output');
 const powerInput=$('#power');
@@ -23,9 +23,36 @@ function changed(){
 function reset(state){
   clearTimeout(state.timer);state.version++;
   paintImage(state.canvas);
-  state.input=null;state.recognized.textContent='—';changed();
+  state.input=null;state.selectedLabel=null;state.choice.value='';state.recognized.textContent='—';changed();
+}
+async function selectSample(state,digit){
+  reset(state);
+  const version=state.version;
+  state.recognized.textContent='…';
+  try{
+    sampleLibrary??=fetch(new URL('./mnist-samples.json',import.meta.url)).then(response=>{
+      if(!response.ok)throw new Error('Could not load the MNIST samples.');
+      return response.json();
+    }).catch(error=>{sampleLibrary=null;throw error;});
+    const samples=(await sampleLibrary)[digit];
+    if(version!==state.version)return;
+    const last=state.lastSample;
+    const choices=samples.filter(image=>last?.digit!==digit||last.image!==image);
+    const image=choices[Math.floor(Math.random()*choices.length)];
+    state.lastSample={digit,image};
+    state.input=Float32Array.from(atob(image),byte=>byte.charCodeAt(0)/255);
+    state.selectedLabel=digit;
+    paintImage(state.canvas,state.input);
+    state.recognized.textContent=String(digit);
+    changed();
+  }catch(error){
+    if(version!==state.version)return;
+    state.recognized.textContent='—';
+    status(error.message||'Could not load the MNIST samples.',true);
+  }
 }
 function recognize(state){
+  if(state.selectedLabel!==null)return;
   const version=state.version,input=normalizeDrawing(state.canvas);
   state.input=input;
   if(!input){state.recognized.textContent='—';return;}
@@ -42,10 +69,21 @@ function scheduleRecognition(state,delay=120){
   clearTimeout(state.timer);state.timer=setTimeout(()=>recognize(state),delay);
 }
 document.querySelectorAll('.digit-card').forEach(card=>{
-  const state={canvas:card.querySelector('.drawing'),recognized:card.querySelector('.recognized-digit'),version:0,timer:null};states.push(state);reset(state);
+  const choice=card.querySelector('.digit-choice');
+  for(let digit=0;digit<=9;digit++)choice.add(new Option(String(digit),String(digit)));
+  const state={canvas:card.querySelector('.drawing'),recognized:card.querySelector('.recognized-digit'),choice,version:0,timer:null};
+  states.push(state);reset(state);
+  choice.addEventListener('change',()=>{
+    if(!busy&&choice.value!=='')selectSample(state,Number(choice.value));
+    else choice.value='';
+  });
   card.querySelector('.clear').addEventListener('click',()=>{if(!busy)reset(state);});
   bindDrawing(state.canvas,{
     enabled:()=>!busy,
+    onStart(){
+      if(state.selectedLabel!==null)paintImage(state.canvas);
+      state.selectedLabel=null;
+    },
     onStroke(starting){
       state.version++;
       if(starting){state.input=null;state.recognized.textContent='…';changed();}
@@ -68,15 +106,20 @@ async function solve(){
     if(!decimal.test(raw)||!Number.isFinite(power)||Math.abs(power)>20)throw new Error('Enter a power between −20 and 20.');
     busy=true;$('#solve').disabled=true;$('#solve').textContent='Solving…';status();
     const inputs=new Float32Array(2352);states.forEach((s,i)=>inputs.set(s.input,i*784));
-    const guesses=await models.classify(inputs),labels=guesses.map(g=>g.digit);
+    const guesses=states.every(state=>state.selectedLabel!==null)?null:await models.classify(inputs);
+    if(revision!==runRevision){status('Inputs changed. Select Solve again.');return;}
+    const labels=states.map((state,i)=>state.selectedLabel??guesses[i].digit);
+    states.forEach((state,i)=>{state.recognized.textContent=String(labels[i]);});
+    $('#relation-summary').textContent=`${labels[0]} : ${labels[1]} :: ${labels[2]} : ?   ·   power = ${Number(power.toPrecision(7))}`;
+    const hasSolution=hasIntegerSolution(...labels,power);
+    $('#integer-note').hidden=hasSolution;
+    $('#domain-note').hidden=true;
+    if(!hasSolution){paintImage(output);return;}
     const result=await models.solve(inputs,labels,power);
     if(revision!==runRevision){status('Inputs changed. Select Solve again.');return;}
-    states.forEach((state,i)=>{state.recognized.textContent=String(labels[i]);});
     paintImage(output,result.valid?result.proposed:null);
-    $('#relation-summary').textContent=`${labels[0]} : ${labels[1]} :: ${labels[2]} : ?   ·   power = ${Number(power.toPrecision(7))}`;
-    $('#integer-note').hidden=hasIntegerSolution(...labels,power);
     $('#domain-note').hidden=result.valid;
-    $('#domain-note').textContent='No admissible latent solution. Try another power or handwriting.';
+    $('#domain-note').textContent='No image generated.';
     return result;
   }catch(error){status(error.message||'Could not run the model. Please try again.',true);}
   finally{busy=false;$('#solve').disabled=!ready;$('#solve').textContent='Solve';}

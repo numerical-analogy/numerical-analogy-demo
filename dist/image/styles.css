@@ -11,16 +11,24 @@ main{max-width:1120px;margin:auto;padding:0 16px 28px}
 .intro{padding:26px 0 16px}
 h1{font-size:clamp(1.8rem,4.2vw,2.8rem);line-height:1.2;letter-spacing:-.01em;margin:0;font-weight:700}
 h2{font-size:1.15rem;margin:0}
-.interaction-layout{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(260px,1fr);gap:20px;align-items:stretch}
+.interaction-layout{
+  --panel-padding:24px;--layout-gap:20px;--separator:20px;--input-gap:5px;
+  /* The two cards have the same padding. Allocate one quarter of the canvas space to the output. */
+  --result-width:calc((100% + 4 * (var(--panel-padding) + 1px) - var(--layout-gap) - 2 * var(--separator) - 4 * var(--input-gap)) / 4);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--result-width));gap:var(--layout-gap);align-items:stretch
+}
+.interaction-layout .workspace,.interaction-layout .results{padding:var(--panel-padding)}
 .workspace,.results,.calculator{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;min-width:0}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 .step-heading{display:flex;align-items:center;gap:10px}
 .step-number{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:.85rem;font-weight:700}
 .text-button{background:none;border:0;color:var(--accent);padding:4px;font-size:.875rem;white-space:nowrap}
 .text-button:hover{text-decoration:underline}
-.inputs{display:grid;grid-template-columns:1fr 20px 1fr 20px 1fr;align-items:start;gap:5px}
+.inputs{display:grid;grid-template-columns:1fr var(--separator) 1fr var(--separator) 1fr;align-items:start;gap:var(--input-gap)}
 .digit-card{min-width:0}
 .card-heading{display:flex;justify-content:flex-end;padding:0 2px 8px}
+.digit-card .card-heading{justify-content:space-between;gap:2px;flex-wrap:wrap}
+.digit-choice{padding:2px 3px;font-size:.8rem;max-width:100%}
 .drawing{display:block;background:#080d16;border-radius:10px;width:100%;height:auto;aspect-ratio:1;touch-action:none;cursor:crosshair;border:1px solid #18243a}
 .relation-separator{align-self:center;font-family:Georgia,serif;font-size:1.65rem;color:var(--muted);text-align:center;padding-top:24px}
 .solve-bar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px}
@@ -41,7 +49,7 @@ input,select{border:1.5px solid var(--input-line);background:var(--surface);colo
 #timing{font-size:.8rem;color:var(--muted)}
 .results{display:flex;flex-direction:column}
 .output-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;flex:1}
-.output-card canvas{width:min(100%,190px);height:auto;aspect-ratio:1;background:#080d16;border-radius:10px;image-rendering:pixelated}
+.output-card canvas{display:block;width:100%;height:auto;aspect-ratio:1;background:#080d16;border:1px solid #18243a;border-radius:10px;image-rendering:pixelated}
 .output-card p:empty{display:none}
 .output-card p{font-size:.875rem;color:var(--muted);margin:0;text-align:center}
 .domain-note{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 12px;font-size:.875rem;color:var(--warn);border-radius:0 8px 8px 0}
@@ -59,11 +67,9 @@ footer{max-width:1120px;padding:20px 16px;border-top:1px solid var(--line);margi
 footer p{margin:0}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 [hidden]{display:none!important}
-@media(max-width:850px){.interaction-layout{grid-template-columns:minmax(0,1.9fr) minmax(220px,1fr);gap:12px}
+@media(max-width:850px){.interaction-layout{--panel-padding:18px;--layout-gap:12px;--separator:12px;--input-gap:3px}
 .workspace,.results,.calculator{padding:18px}
-.inputs{grid-template-columns:1fr 12px 1fr 12px 1fr;gap:3px}
 .relation-separator{font-size:1.1rem}
-.output-card canvas{max-width:165px}
 .solve-bar{gap:8px}
 .power-picker{width:min(150px,44vw)}
 .power-control{gap:8px}
@@ -73,13 +79,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .local-badge{font-size:.75rem}
 main{padding:0 16px 20px}
 .intro{padding:24px 0}
-.interaction-layout{grid-template-columns:1fr}
+.interaction-layout{--panel-padding:16px;--separator:14px;--input-gap:4px;grid-template-columns:1fr}
 .workspace,.results,.calculator{padding:16px}
-.inputs{grid-template-columns:1fr 14px 1fr 14px 1fr;gap:4px}
-.drawing{border-radius:6px}
+.drawing,.output-card canvas{border-radius:6px}
 .results .section-head{margin-bottom:12px}
-.output-card{display:grid;grid-template-columns:116px 1fr;column-gap:20px;row-gap:4px;justify-content:start;align-items:center}
-.output-card canvas{width:116px}
+.output-card{display:grid;grid-template-columns:calc((100% - 2 * var(--separator) - 4 * var(--input-gap)) / 3) minmax(0,1fr);column-gap:20px;align-items:center}
 .output-card p{text-align:left}
 .solve-bar{flex-wrap:wrap}
 .power-control{flex-wrap:wrap}
