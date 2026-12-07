@@ -7,11 +7,11 @@
   <meta name="color-scheme" content="light dark">
   <title>Numerical analogy on images: analogy-trained VAE</title>
   <link rel="stylesheet" href="../common.css">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
   <script defer src="vendor/ort.wasm.min.js"></script>
-  <script type="module" src="app.js?v=2"></script>
-  <script type="module" src="kuzushiji.js"></script>
-  <script type="module" src="tutorial.js?v=2"></script>
+  <script type="module" src="app.js?v=3"></script>
+  <script type="module" src="kuzushiji.js?v=2"></script>
+  <script type="module" src="tutorial.js?v=3"></script>
 </head>
 <body>
   <nav class="sitenav" aria-label="Demos"><div class="in"><a class="site" href="../">Numerical analogy</a><div class="tabs"><a href="../image/" aria-current="page">Images</a><a href="../speech/">Speech</a></div></div></nav>
@@ -41,32 +41,36 @@
           </div>
           <button id="clear-all" class="text-button">Clear all</button>
         </div>
-        <div class="inputs">
-          <article class="digit-card"><div class="card-heading"><button class="clear text-button" aria-label="Clear A">Clear</button></div><canvas id="draw-a" class="drawing" width="280" height="280" aria-label="Draw digit A"></canvas><output class="recognized-digit" aria-label="Recognized digit A" aria-live="polite">—</output></article>
-          <span class="relation-separator" aria-hidden="true">:</span>
-          <article class="digit-card"><div class="card-heading"><button class="clear text-button" aria-label="Clear B">Clear</button></div><canvas id="draw-b" class="drawing" width="280" height="280" aria-label="Draw digit B"></canvas><output class="recognized-digit" aria-label="Recognized digit B" aria-live="polite">—</output></article>
-          <span class="relation-separator" aria-hidden="true">::</span>
-          <article class="digit-card"><div class="card-heading"><button class="clear text-button" aria-label="Clear C">Clear</button></div><canvas id="draw-c" class="drawing" width="280" height="280" aria-label="Draw digit C"></canvas><output class="recognized-digit" aria-label="Recognized digit C" aria-live="polite">—</output></article>
-        </div>
-        <div class="solve-bar">
-          <div class="power-control">
-            <label for="power">Power</label>
-            <div class="power-picker">
-              <input id="power" type="text" inputmode="decimal" value="1" role="combobox"
-                autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="power-options">
-              <button class="power-toggle" type="button" tabindex="-1" aria-label="Choose an MNIST power">▾</button>
-              <ul id="power-options" class="power-options" role="listbox" aria-label="MNIST powers" hidden></ul>
-            </div>
+        <div class="board-content">
+          <div class="inputs">
+            <article class="digit-card"><div class="card-heading"><button class="clear text-button" aria-label="Clear A">Clear</button></div><canvas id="draw-a" class="drawing" width="280" height="280" aria-label="Draw digit A"></canvas><output class="recognized-digit" aria-label="Recognized digit A" aria-live="polite">—</output></article>
+            <span class="relation-separator" aria-hidden="true">:</span>
+            <article class="digit-card"><div class="card-heading"><button class="clear text-button" aria-label="Clear B">Clear</button></div><canvas id="draw-b" class="drawing" width="280" height="280" aria-label="Draw digit B"></canvas><output class="recognized-digit" aria-label="Recognized digit B" aria-live="polite">—</output></article>
+            <span class="relation-separator" aria-hidden="true">::</span>
+            <article class="digit-card"><div class="card-heading"><button class="clear text-button" aria-label="Clear C">Clear</button></div><canvas id="draw-c" class="drawing" width="280" height="280" aria-label="Draw digit C"></canvas><output class="recognized-digit" aria-label="Recognized digit C" aria-live="polite">—</output></article>
           </div>
-          <button id="solve" class="primary" disabled>Loading…</button>
+          <div class="solve-bar">
+            <div class="power-control">
+              <label for="power">Power</label>
+              <div class="power-picker">
+                <input id="power" type="text" inputmode="decimal" value="1" role="combobox"
+                  autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="power-options">
+                <button class="power-toggle" type="button" tabindex="-1" aria-label="Choose an MNIST power">▾</button>
+                <ul id="power-options" class="power-options" role="listbox" aria-label="MNIST powers" hidden></ul>
+              </div>
+            </div>
+            <button id="solve" class="primary" disabled>Solve</button>
+          </div>
+          <p id="status" class="status" role="status" aria-live="polite" hidden></p>
         </div>
-        <p id="status" class="status" role="status" aria-live="polite" hidden></p>
       </section>
       <section id="results" class="results" aria-labelledby="results-heading">
         <div class="section-head"><div class="step-heading"><span class="step-number" aria-hidden="true">3</span><h2 id="results-heading">Generated by analogy</h2></div></div>
-        <article class="output-card proposed"><canvas id="proposed-output" width="28" height="28" aria-label="Generated digit"></canvas><p id="relation-summary"></p></article>
-        <p id="integer-note" class="integer-note" role="status" hidden>No image generated.</p>
-        <p id="domain-note" class="domain-note" hidden></p>
+        <div class="board-content">
+          <article class="output-card proposed"><canvas id="proposed-output" width="28" height="28" aria-label="Generated digit"></canvas><p id="relation-summary"></p></article>
+          <p id="integer-note" class="integer-note" role="status" hidden>No image generated.</p>
+          <p id="domain-note" class="domain-note" hidden></p>
+        </div>
       </section>
     </div>
     <section id="kuzushiji" class="kana-demo" aria-labelledby="kana-heading">
@@ -80,37 +84,41 @@
             <h3 id="kana-draw-heading">Write three kana</h3>
             <button id="kana-clear-all" class="text-button" type="button">Clear all</button>
           </div>
-          <div class="inputs">
-            <div class="kana-card">
-              <div class="card-heading"><button type="button" class="clear text-button" aria-label="Clear first kana">Clear</button></div>
-              <canvas class="drawing" width="280" height="280" aria-label="Write the first kana"></canvas>
-              <output class="recognized-digit" aria-label="First recognized kana" aria-live="polite">—</output>
+          <div class="board-content">
+            <div class="inputs">
+              <div class="kana-card">
+                <div class="card-heading"><button type="button" class="clear text-button" aria-label="Clear first kana">Clear</button></div>
+                <canvas class="drawing" width="280" height="280" aria-label="Write the first kana"></canvas>
+                <output class="recognized-digit" aria-label="First recognized kana" aria-live="polite">—</output>
+              </div>
+              <span class="relation-separator" aria-hidden="true">:</span>
+              <div class="kana-card">
+                <div class="card-heading"><button type="button" class="clear text-button" aria-label="Clear second kana">Clear</button></div>
+                <canvas class="drawing" width="280" height="280" aria-label="Write the second kana"></canvas>
+                <output class="recognized-digit" aria-label="Second recognized kana" aria-live="polite">—</output>
+              </div>
+              <span class="relation-separator" aria-hidden="true">::</span>
+              <div class="kana-card">
+                <div class="card-heading"><button type="button" class="clear text-button" aria-label="Clear third kana">Clear</button></div>
+                <canvas class="drawing" width="280" height="280" aria-label="Write the third kana"></canvas>
+                <output class="recognized-digit" aria-label="Third recognized kana" aria-live="polite">—</output>
+              </div>
             </div>
-            <span class="relation-separator" aria-hidden="true">:</span>
-            <div class="kana-card">
-              <div class="card-heading"><button type="button" class="clear text-button" aria-label="Clear second kana">Clear</button></div>
-              <canvas class="drawing" width="280" height="280" aria-label="Write the second kana"></canvas>
-              <output class="recognized-digit" aria-label="Second recognized kana" aria-live="polite">—</output>
+            <div class="solve-bar kana-solve-bar">
+              <p id="kana-status" class="status" role="status"></p>
+              <button id="kana-solve" class="primary" type="button">Solve</button>
             </div>
-            <span class="relation-separator" aria-hidden="true">::</span>
-            <div class="kana-card">
-              <div class="card-heading"><button type="button" class="clear text-button" aria-label="Clear third kana">Clear</button></div>
-              <canvas class="drawing" width="280" height="280" aria-label="Write the third kana"></canvas>
-              <output class="recognized-digit" aria-label="Third recognized kana" aria-live="polite">—</output>
-            </div>
-          </div>
-          <div class="solve-bar kana-solve-bar">
-            <p id="kana-status" class="status" role="status"></p>
-            <button id="kana-solve" class="primary" type="button">Solve</button>
           </div>
         </section>
         <section class="results" aria-labelledby="kana-result-heading">
           <div class="section-head"><h3 id="kana-result-heading">Generated by analogy</h3></div>
-          <div class="output-card">
-            <canvas id="kana-output" width="28" height="28" aria-label="Generated kana"></canvas>
-            <p id="kana-relation" aria-live="polite"></p>
+          <div class="board-content">
+            <div class="output-card">
+              <canvas id="kana-output" width="28" height="28" aria-label="Generated kana"></canvas>
+              <p id="kana-relation" aria-live="polite"></p>
+            </div>
+            <p id="kana-note" class="integer-note" role="status" hidden>The recognized characters do not form a vowel-change analogy.</p>
           </div>
-          <p id="kana-note" class="integer-note" role="status" hidden>The recognized characters do not form a vowel-change analogy.</p>
         </section>
       </div>
     </section>

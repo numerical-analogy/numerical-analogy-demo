@@ -12,6 +12,7 @@ main{max-width:1120px;margin:auto;padding:0 16px 28px}
 h1{font-size:clamp(1.8rem,4.2vw,2.8rem);line-height:1.2;letter-spacing:-.01em;margin:0;font-weight:700}
 h2{font-size:1.15rem;margin:0}
 .interaction-layout{
+  --board-toolbar-height:calc(.875rem * 1.5 + 16px); /* Clear button and toolbar padding */
   --panel-padding:24px;--layout-gap:20px;--separator:20px;--input-gap:5px;
   /* The two cards have the same padding. Allocate one quarter of the canvas space to the output. */
   --result-width:calc((100% + 4 * (var(--panel-padding) + 1px) - var(--layout-gap) - 2 * var(--separator) - 4 * var(--input-gap)) / 4);
@@ -24,11 +25,13 @@ h2{font-size:1.15rem;margin:0}
 .step-number{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:.85rem;font-weight:700}
 .text-button{background:none;border:0;color:var(--accent);padding:4px;font-size:.875rem;white-space:nowrap}
 .text-button:hover{text-decoration:underline}
-.inputs{display:grid;grid-template-columns:1fr var(--separator) 1fr var(--separator) 1fr;align-items:start;gap:var(--input-gap)}
+.board-content,.results .section-head{container-type:inline-size}
+.inputs{--board-width:calc((100cqw - 2 * var(--separator) - 4 * var(--input-gap)) / 3);display:grid;grid-template-columns:1fr var(--separator) 1fr var(--separator) 1fr;align-items:start;gap:var(--input-gap)}
 .digit-card{min-width:0}
 .card-heading{display:flex;justify-content:flex-end;padding:0 2px 8px}
 .drawing{display:block;background:#080d16;border-radius:10px;width:100%;height:auto;aspect-ratio:1;touch-action:none;cursor:crosshair;border:1px solid #18243a}
-.relation-separator{align-self:center;font-family:Georgia,serif;font-size:1.65rem;color:var(--muted);text-align:center;padding-top:24px}
+.relation-separator,.output-card::before{font-family:Georgia,serif;font-size:1.65rem;color:var(--muted);text-align:center}
+.relation-separator{align-self:start;margin-top:calc(var(--board-toolbar-height) + var(--board-width) / 2);transform:translateY(-50%)}
 .solve-bar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px}
 .power-control{display:flex;align-items:center;gap:12px}
 .power-control label{font-size:.95rem;font-weight:600}
@@ -45,13 +48,27 @@ input,select{border:1.5px solid var(--input-line);background:var(--surface);colo
 .status{font-size:.875rem;color:var(--muted);margin:16px 0 0}
 .status.error{color:var(--error)}
 #timing{font-size:.8rem;color:var(--muted)}
-.results{display:flex;flex-direction:column;container-type:inline-size}
 .results .step-heading h2{
   white-space:nowrap;
   /* Reserve room for the step number and its gap in narrow result cards. */
   font-size:min(1.15rem, calc((100cqw - 36px) / 11))
 }
-.output-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;flex:1}
+.output-card{--board-width:100cqw;position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.output-card::before{
+  content:":" / "";
+  position:absolute;
+  top:calc(var(--board-width) / 2);
+  right:calc(100% + var(--panel-padding) + 1px);
+  width:var(--layout-gap);
+  transform:translateY(-50%)
+}
+@media(min-width:621px){
+  .interaction-layout{row-gap:0}
+  .interaction-layout>.workspace,.interaction-layout>.results{
+    display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0
+  }
+  .results .board-content{padding-top:var(--board-toolbar-height)}
+}
 .output-card canvas{display:block;width:100%;height:auto;aspect-ratio:1;background:#080d16;border:1px solid #18243a;border-radius:10px;image-rendering:pixelated}
 .output-card p:empty{display:none}
 .output-card p{font-size:.875rem;color:var(--muted);margin:0;text-align:center}
@@ -72,7 +89,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 [hidden]{display:none!important}
 @media(max-width:850px){.interaction-layout{--panel-padding:18px;--layout-gap:12px;--separator:12px;--input-gap:3px}
 .workspace,.results,.calculator{padding:18px}
-.relation-separator{font-size:1.1rem}
+.relation-separator,.output-card::before{font-size:1.1rem}
 .solve-bar{gap:8px}
 .power-picker{width:min(150px,44vw)}
 .power-control{gap:8px}
@@ -86,8 +103,9 @@ main{padding:0 16px 20px}
 .workspace,.results,.calculator{padding:16px}
 .drawing,.output-card canvas{border-radius:6px}
 .results .section-head{margin-bottom:12px}
-.output-card{display:grid;grid-template-columns:calc((100% - 2 * var(--separator) - 4 * var(--input-gap)) / 3) minmax(0,1fr);column-gap:20px;align-items:center}
-.output-card p{text-align:left}
+.output-card{--board-width:calc((100cqw - 2 * var(--separator) - 4 * var(--input-gap)) / 3);grid-template-columns:var(--board-width) minmax(0,1fr);column-gap:20px;align-items:start}
+.output-card::before{right:100%;width:var(--panel-padding)}
+.output-card p{align-self:center;text-align:left}
 .solve-bar{flex-wrap:wrap}
 .power-control{flex-wrap:wrap}
 .number-fields{gap:5px;grid-template-columns:1fr 10px 1fr 14px 1fr 10px 1fr}

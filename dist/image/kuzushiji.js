@@ -123,7 +123,6 @@ async function run(){
   busy=solve.disabled=clearAll.disabled=true;
   resetOutput();
   const currentRevision=revision;
-  status.textContent='Loading model…';
   try{
     const [metadata,sessions]=await load();
     status.textContent='Solving…';

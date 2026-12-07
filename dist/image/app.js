@@ -160,7 +160,7 @@ $('#use-power').addEventListener('click',()=>{
 
 async function initialize(){
   try{
-    await models.load((done,total)=>{$('#solve').textContent=`Loading ${done}/${total}…`;});
+    await models.load();
     ready=true;$('#solve').disabled=false;$('#solve').textContent='Solve';
     states.forEach(state=>{if(state.input)recognize(state);});
   }catch(error){status(`Model loading failed: ${error.message}`,true);$('#solve').textContent='Reload to retry';}
