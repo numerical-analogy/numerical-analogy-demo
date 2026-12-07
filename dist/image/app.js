@@ -1,6 +1,6 @@
 import {Models,normalizeDrawing} from './inference.js';
 import {calculatePower,hasIntegerSolution,mnistPowers} from './power.js';
-import {bindDrawing,paintImage} from './drawing.js';
+import {bindDrawing,paintImage} from './drawing.js?v=2';
 import {bindPowerPicker} from './power-picker.js';
 
 const $=s=>document.querySelector(s);
@@ -23,11 +23,12 @@ function changed(){
 function reset(state){
   clearTimeout(state.timer);state.version++;
   paintImage(state.canvas);
-  state.input=null;state.selectedLabel=null;state.choice.value='';state.recognized.textContent='—';changed();
+  state.input=null;state.selectedLabel=null;state.pendingSample=false;state.recognized.textContent='—';changed();
 }
 async function selectSample(state,digit){
   reset(state);
   const version=state.version;
+  state.pendingSample=true;
   state.recognized.textContent='…';
   try{
     sampleLibrary??=fetch(new URL('./mnist-samples.json',import.meta.url)).then(response=>{
@@ -36,6 +37,7 @@ async function selectSample(state,digit){
     }).catch(error=>{sampleLibrary=null;throw error;});
     const samples=(await sampleLibrary)[digit];
     if(version!==state.version)return;
+    state.pendingSample=false;
     const last=state.lastSample;
     const choices=samples.filter(image=>last?.digit!==digit||last.image!==image);
     const image=choices[Math.floor(Math.random()*choices.length)];
@@ -47,6 +49,7 @@ async function selectSample(state,digit){
     changed();
   }catch(error){
     if(version!==state.version)return;
+    state.pendingSample=false;
     state.recognized.textContent='—';
     status(error.message||'Could not load the MNIST samples.',true);
   }
@@ -69,20 +72,15 @@ function scheduleRecognition(state,delay=120){
   clearTimeout(state.timer);state.timer=setTimeout(()=>recognize(state),delay);
 }
 document.querySelectorAll('.digit-card').forEach(card=>{
-  const choice=card.querySelector('.digit-choice');
-  for(let digit=0;digit<=9;digit++)choice.add(new Option(String(digit),String(digit)));
-  const state={canvas:card.querySelector('.drawing'),recognized:card.querySelector('.recognized-digit'),choice,version:0,timer:null};
+  const state={canvas:card.querySelector('.drawing'),recognized:card.querySelector('.recognized-digit'),version:0,timer:null};
   states.push(state);reset(state);
-  choice.addEventListener('change',()=>{
-    if(!busy&&choice.value!=='')selectSample(state,Number(choice.value));
-    else choice.value='';
-  });
   card.querySelector('.clear').addEventListener('click',()=>{if(!busy)reset(state);});
   bindDrawing(state.canvas,{
     enabled:()=>!busy,
     onStart(){
       if(state.selectedLabel!==null)paintImage(state.canvas);
       state.selectedLabel=null;
+      state.pendingSample=false;
     },
     onStroke(starting){
       state.version++;
@@ -130,11 +128,25 @@ function invalidateCalculation(){
   lastCalculation=null;$('#calculator-result').textContent='';$('#calculator-detail').textContent='';
   $('#use-power').disabled=true;
 }
-document.querySelectorAll('#power-calculator input').forEach(input=>input.addEventListener('input',invalidateCalculation));
+const calculatorInputs=Array.from(document.querySelectorAll('#power-calculator input'));
+function digitFrom(input){
+  const value=input.valueAsNumber;
+  return Number.isInteger(value)&&value>=0&&value<=9?value:null;
+}
+calculatorInputs.forEach((input,index)=>input.addEventListener('input',()=>{
+  invalidateCalculation();
+  const state=states[index];
+  if(!state)return;
+  const digit=digitFrom(input);
+  if(digit!==null)selectSample(state,digit);
+  else if(state.selectedLabel!==null||state.pendingSample)reset(state);
+}));
 $('#power-calculator').addEventListener('submit',event=>{
   event.preventDefault();invalidateCalculation();
-  const values=['a','b','c','d'].map(letter=>{
-    const value=$(`#number-${letter}`).value.trim();return value===''?NaN:Number(value);
+  const values=calculatorInputs.map(input=>input.valueAsNumber);
+  states.forEach((state,index)=>{
+    const digit=digitFrom(calculatorInputs[index]);
+    if(digit!==null&&!state.input&&!state.pendingSample)selectSample(state,digit);
   });
   const result=calculatePower(...values);lastCalculation=result;
   $('#calculator-result').textContent=result.kind==='unique'?`power ${result.exact?'=':'≈'} ${Number(result.power.toPrecision(12))}`:result.label;

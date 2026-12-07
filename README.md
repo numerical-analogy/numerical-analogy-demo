@@ -19,8 +19,8 @@ The server serves static files only. Handwriting and inference stay in the brows
 ## Use
 
 On the Images page, use the power calculator or enter a power directly.
-Draw one digit in each canvas or select a digit to display one of three images
-from the MNIST test set. The classifier estimates labels for handwritten input. Enter a finite power from -20 to 20 or select one of the
+Draw one digit in each canvas, or enter digits in the first three calculator
+fields to display random samples from the MNIST test set. The classifier estimates labels for handwritten input. Enter a finite power from -20 to 20 or select one of the
 153 MNIST powers, then select Solve.
 The generated image appears beside the drawing area. The decoder receives no
 target image or target digit label. If the latent solution is inadmissible, the

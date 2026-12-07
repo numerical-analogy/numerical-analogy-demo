@@ -1,4 +1,4 @@
-import {modelReady,models} from './app.js';
+import {modelReady,models} from './app.js?v=2';
 import {normalizeDrawing} from './inference.js';
 import {paintImage} from './drawing.js';
 

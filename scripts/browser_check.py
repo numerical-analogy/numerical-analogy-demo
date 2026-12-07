@@ -61,7 +61,7 @@ try:
         report['checks'].append('Only the proposed VAE and classifier are loaded; no former-model UI or weights.')
         for fixture in fixtures:
             result=page.evaluate("""async({fixture,samples})=>{
-              const {models}=await import('./app.js');
+              const {models}=await import(document.querySelector('script[src^="app.js"]').src);
               const input=new Float32Array(2352);
               fixture.digits.forEach((d,i)=>input.set(samples[d][0].map(v=>v/255),i*784));
               const r=await models.solve(input,fixture.digits,fixture.power);
@@ -106,6 +106,7 @@ try:
         page.fill('#number-d','');page.click('#power-calculator button[type=submit]')
         assert 'Enter four' in page.locator('#calculator-result').inner_text()
         report['checks'].append('Calculator result transfers to the power field; edits invalidate the old result; empty fields are rejected.')
+        page.click('#clear-all')
         page.click('#solve');assert 'Write three digits' in page.locator('#status').inner_text()
         for letter,points in [('a',[(.5,.2),(.5,.8)]),
                               ('b',[(.25,.3),(.45,.2),(.65,.3),(.65,.4),(.25,.8),(.7,.8)]),
@@ -155,10 +156,16 @@ try:
         page.click('#power-calculator button[type=submit]')
         left=page.locator('.workspace').first.bounding_box();right=page.locator('#results').bounding_box()
         assert abs(left['y']-right['y'])<1 and right['x']>left['x']+left['width']
-        board=page.locator('#draw-a').bounding_box()
-        result_board=page.locator('#proposed-output').bounding_box()
-        assert abs(board['width']-result_board['width'])<1
-        assert abs(board['height']-result_board['height'])<1
+        canvas_selector='.inputs .drawing, .output-card canvas'
+        for width in (320,390,620,621,768,850,851,1169,1280):
+            page.set_viewport_size({'width':width,'height':900})
+            for panel in ('#mnist-interaction','#kuzushiji .interaction-layout'):
+                boards=[canvas.bounding_box() for canvas in page.locator(panel).locator(canvas_selector).all()]
+                assert len(boards)==4
+                for board in boards:
+                    assert abs(board['width']-boards[0]['width'])<1, (width,panel,boards)
+                    assert abs(board['height']-boards[0]['height'])<1, (width,panel,boards)
+        report['checks'].append('All four canvases are the same size in each demo at nine viewport widths.')
         assert right['y']+right['height']<900 and left['y']+left['height']<900, (left, right)
         assert page.locator('.example-row').count()==0 and page.locator('.explanation').count()==0
         assert page.locator('.solve-bar .primary').count()==2
@@ -169,16 +176,20 @@ try:
         assert page.locator('.digit-card .recognized-digit').all_text_contents()==['—','—','—']
         sample_sizes=page.evaluate("fetch('./mnist-samples.json').then(r=>r.json()).then(values=>values.map(images=>new Set(images).size))")
         assert sample_sizes==[3]*10
-        first=page.locator('.digit-choice').first
-        first.select_option('1')
+        assert page.locator('.digit-choice').count()==0
+        first=page.locator('#number-a')
+        first.fill('1')
         page.wait_for_function("document.querySelector('.digit-card output').textContent==='1'")
         first_sample=page.locator('#draw-a').evaluate('canvas => canvas.toDataURL()')
-        first.select_option('1')
+        first.fill('')
+        first.fill('1')
         page.wait_for_function("document.querySelector('.digit-card output').textContent==='1'")
         assert page.locator('#draw-a').evaluate('canvas => canvas.toDataURL()')!=first_sample
-        page.locator('.digit-choice').nth(1).select_option('2')
-        page.locator('.digit-choice').nth(2).select_option('3')
+        page.fill('#number-b','2')
+        page.fill('#number-c','3')
         page.wait_for_function("Array.from(document.querySelectorAll('.digit-card output')).map(el=>el.textContent).join('')==='123'")
+        page.fill('#number-d','4')
+        assert page.locator('.digit-card output').all_text_contents()==['1','2','3']
         page.fill('#power','2')
         page.click('#solve')
         assert page.locator('#integer-note').inner_text()=='No image generated.'
