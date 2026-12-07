@@ -103,9 +103,6 @@ footer{padding:18px 16px}
 .kana-card{min-width:0}
 .kana-solve-bar .status{margin:0}
 
-.intro{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.intro h1{flex:1 1 360px}
-#open-tutorial{margin-top:5px}
 #tutorial{width:min(1120px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:20px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 #tutorial::backdrop{background:rgb(23 13 17 / 55%)}
 .tutorial-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
