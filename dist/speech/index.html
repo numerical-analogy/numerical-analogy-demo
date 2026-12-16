@@ -13,7 +13,7 @@
 <header class="hero">
   <div class="wrap">
     <h1>Change who speaks and how they feel, by&nbsp;analogy</h1>
-    <p class="lead">Pick a recording, then pick any speaker and emotion.</p>
+    <p class="lead">Click a recording, then double-click any speaker and emotion.</p>
   </div>
 </header>
 
@@ -27,43 +27,34 @@
   </div>
   <div id="sentences" class="sentences" role="radiogroup" aria-label="Sentence"></div>
 
-  <div class="pickers">
-    <div class="picker" id="from-picker">
-      <div class="step"><span class="num">2</span><h3>Who is speaking, and how?</h3></div>
-      <div class="grid" id="from-grid"></div>
-      <p class="hint"><span class="swatch hatch"></span> not recorded in EmoV-DB</p>
+  <div class="panel" id="panel">
+    <div class="panel-head">
+      <div class="step"><span class="num">2</span><h3>Click the faces</h3></div>
+      <ul class="howto" aria-label="How to use">
+        <li><span class="k">Click</span> original</li>
+        <li><span class="k">Double-click</span> generated</li>
+        <li><span class="k">Click another</span> real recording</li>
+      </ul>
     </div>
-    <div class="picker" id="to-picker">
-      <div class="step"><span class="num">3</span><h3>Turn it into&hellip;</h3></div>
-      <div class="grid" id="to-grid"></div>
-      <p class="hint"><span class="badge-mini">A</span> never recorded: solved by analogy</p>
-    </div>
-  </div>
 
-  <div class="result" id="result" aria-live="polite">
-    <div class="side">
-      <div class="big" id="from-face"></div>
-      <div class="cap" id="from-cap"></div>
-      <button class="play" id="play-source" data-kind="source"><span class="fill"></span><span class="ic"></span><span class="lbl">Original</span></button>
-    </div>
-    <div class="flow">
-      <div class="flow-items">
-        <span class="chip content">content of the original</span>
-        <span class="plus">+</span>
-        <span class="chip spk" id="chip-spk">speaker vector</span>
-        <span class="plus">+</span>
-        <span class="chip emo" id="chip-emo">emotion vector</span>
+    <div class="status">
+      <div class="pair">
+        <div class="slot" id="slot-from"></div>
+        <svg class="to-arrow" viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8 H34"/><path d="M28 3 L36 8 L28 13"/></svg>
+        <div class="slot" id="slot-to"></div>
       </div>
-      <svg class="arrow" viewBox="0 0 200 24" aria-hidden="true"><path d="M4 12 H186" /><path d="M178 4 L192 12 L178 20" /></svg>
-      <button class="play primary" id="play-converted" data-kind="converted"><span class="fill"></span><span class="ic"></span><span class="lbl">Play the conversion</span></button>
+      <div class="actions">
+        <button class="act" id="replay" disabled><span class="ic"></span><span>Play again</span></button>
+        <button class="act ghost" id="reset" disabled>Clear all</button>
+      </div>
     </div>
-    <div class="side">
-      <div class="big" id="to-face"></div>
-      <div class="cap" id="to-cap"></div>
-      <button class="play" id="play-target" data-kind="target"><span class="fill"></span><span class="ic"></span><span class="lbl">Real recording</span></button>
-    </div>
+    <p class="now" id="now" aria-live="polite"></p>
+
+    <div class="grid" id="grid" role="grid" aria-label="Speakers (rows) and emotions (columns)"></div>
+
+    <p class="legend"><span><span class="swatch hatch"></span> not recorded: cannot be the original</span>
+      <span><span class="badge-mini">A</span> never recorded: solved by analogy</span></p>
   </div>
-  <p class="note" id="result-note"></p>
 </section>
 
 </main>
