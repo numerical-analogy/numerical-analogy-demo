@@ -83,6 +83,13 @@ section { margin: 0 0 56px; }
 .tag.from { background: var(--surface); color: var(--accent); border: 1.5px solid var(--accent); }
 .tag.gen { background: var(--accent); color: var(--on-accent); }
 .tag.real { background: var(--surface); color: var(--ink); border: 1.5px solid var(--muted); }
+/* once an original is chosen, unmarked faces go grey; marked, hovered, focused or playing faces keep their colour */
+.cell .face { transition: filter .25s, opacity .25s; }
+.grid.has-from .cell:not(.from):not(.gen):not(.real):not(.playing):not(:hover):not(:focus-visible) .face { filter: grayscale(1); opacity: .4; }
+.grid.has-from .cell:not(.from):not(.gen):not(.real) { background: var(--bg); }
+.grid.has-from .cell.missing:not(.gen) { background: repeating-linear-gradient(45deg, var(--hatch) 0 6px, transparent 6px 12px); }
+.grid .rowh, .grid .colh { transition: opacity .25s; }
+.grid.has-from .rowh:not(.on), .grid.has-from .colh:not(.on) { opacity: .45; }
 .cell .bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: var(--accent); pointer-events: none; }
 .cell.playing { border-color: var(--accent); }
 .cell.missing { background: repeating-linear-gradient(45deg, var(--hatch) 0 6px, transparent 6px 12px); }
@@ -113,7 +120,10 @@ footer p { margin: 0 0 8px; max-width: 60em; }
   .cell.from { border-width: 2.5px; }
   .cell .badge { width: 14px; height: 14px; font-size: .5rem; top: 2px; right: 2px; }
   .slot .mini-face, .slot.empty .ph { width: 36px; height: 36px; }
-  .slot { font-size: .85rem; }
+  .pair { flex: 1 1 100%; }
+  .slot { font-size: .85rem; min-width: 0; flex: 1 1 0; }
+  .slot { white-space: normal; line-height: 1.2; }
+  .slot > span:last-child { min-width: 0; }
   .status { padding: 8px 10px; }
   .actions { width: 100%; }
   .act { flex: 1; justify-content: center; }

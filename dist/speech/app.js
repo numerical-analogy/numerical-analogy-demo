@@ -125,9 +125,9 @@ let focusKey = 'bea/Neutral';                 // roving tab stop of the grid
 function buildGrid() {
   const grid = $('#grid');
   grid.innerHTML = '<div role="presentation"></div>' +
-    EMOTIONS.map(e => `<div class="colh" role="columnheader" style="color:var(--${e})">${e}</div>`).join('');
+    EMOTIONS.map(e => `<div class="colh" role="columnheader" data-e="${e}" style="color:var(--${e})">${e}</div>`).join('');
   for (const s of SPEAKERS) {
-    grid.insertAdjacentHTML('beforeend', `<div class="rowh" role="rowheader" style="color:var(--${s})">${s}<small>${GENDER[s]}</small></div>`);
+    grid.insertAdjacentHTML('beforeend', `<div class="rowh" role="rowheader" data-s="${s}" style="color:var(--${s})">${s}<small>${GENDER[s]}</small></div>`);
     for (const e of EMOTIONS) {
       const c = [s, e];
       const b = document.createElement('button');
@@ -180,6 +180,10 @@ function render() {
     if (isMissing([s, e])) label += ', never recorded';
     x.setAttribute('aria-label', label);
   });
+  $('#grid').classList.toggle('has-from', !!st.from);   // grey out the unmarked faces once an original is chosen
+  const marked = [st.from, st.gen, st.real].filter(Boolean);           // their row and column labels stay in colour
+  document.querySelectorAll('.rowh').forEach(h => h.classList.toggle('on', marked.some(c => c[0] === h.dataset.s)));
+  document.querySelectorAll('.colh').forEach(h => h.classList.toggle('on', marked.some(c => c[1] === h.dataset.e)));
   const sf = $('#slot-from'), sg = $('#slot-to');
   sf.className = 'slot' + (st.from ? '' : ' empty');
   sg.className = 'slot' + (st.gen ? '' : ' empty');
