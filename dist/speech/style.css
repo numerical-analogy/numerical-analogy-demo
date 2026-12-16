@@ -87,7 +87,7 @@ section { margin: 0 0 56px; }
 .cell .face { transition: filter .25s, opacity .25s; }
 .grid.has-from .cell:not(.from):not(.gen):not(.real):not(.playing):not(:hover):not(:focus-visible) .face { filter: grayscale(1); opacity: .4; }
 .grid.has-from .cell:not(.from):not(.gen):not(.real) { background: var(--bg); }
-.grid.has-from .cell.missing:not(.gen) { background: repeating-linear-gradient(45deg, var(--hatch) 0 6px, transparent 6px 12px); }
+.grid.has-from .cell.missing:not(.from):not(.gen):not(.real) { background: repeating-linear-gradient(45deg, var(--hatch) 0 6px, transparent 6px 12px); }
 .grid .rowh, .grid .colh { transition: opacity .25s; }
 .grid.has-from .rowh:not(.on), .grid.has-from .colh:not(.on) { opacity: .45; }
 .cell .bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: var(--accent); pointer-events: none; }
