@@ -7,6 +7,42 @@ Newest entry first. Repository convention kept in every commit: author and commi
 
 ---
 
+## 2026-12-16 — Speech demo: one face grid instead of three panels  (commit `698c100`)
+
+Requested by the supervisor: merge the three panels of the speech demo ("Who is speaking", "Turn it into",
+result bar) into one, and change the interaction. **Only `dist/speech/` changed** (`index.html`, `app.js`,
+`style.css`). Nothing in `dist/image/`, `dist/common.css`, `dist/index.html` or the audio files was touched.
+
+### New interaction (one 4 x 5 grid: rows = speakers, columns = emotions)
+
+| Action on a face | Result | Tag shown on the face |
+|---|---|---|
+| first click | becomes the original; its recording plays | ORIGINAL (outline) |
+| double-click (any face) | the original converted to this speaker and emotion plays | GENERATED (filled) |
+| click (another face) | the real recording of this face plays | REAL RECORDING (dashed) |
+| click the original again | replays the original | |
+| double-click the original | the model's reconstruction of the original plays | |
+
+- A single click waits 260 ms (`DOUBLE_MS` in `app.js`) so that a double-click does not also trigger the single click.
+- Status bar above the grid: "Original → Generated", **Play again** (replays the last clip of any kind; pauses while
+  playing) and **Clear all** (resets everything).
+- josh angry / josh disgusted (never recorded): cannot be the original; a click explains there is no real recording;
+  a double-click plays the clip generated with the analogy-solved vectors (`sam neutral : sam X :: josh neutral : ?`).
+- Keyboard: arrow keys move (one roving tab stop), Enter / Space = click, G = double-click, Esc = Clear all.
+- Touch screens: the legend says Tap / Double-tap; `touch-action: manipulation` so double-tap does not zoom.
+  Below 620 px the text tags are hidden (outline / fill / dashed border carry the meaning).
+- Wording: "target" is now "generated"; "New original" is now "Clear all"; the lead sentence reads
+  "Click a recording, then double-click any speaker and emotion."
+- Removed: the result bar (big faces, content + speaker + emotion chips, three play buttons) and the CSS of sections
+  that no longer exist.
+
+### Checked
+
+Local preview (desktop 1280 px, phone 375 px, light and dark): every action above with real mouse clicks and double-clicks
+plays the expected file; keyboard paths; no horizontal overflow; no console errors.
+
+---
+
 ## 2026-11-21 — One site, two demos (`/image/` and `/speech/`), shared look  (commit `fb5a7ea`)
 
 Requested by the image-demo author: unify the visual style of the two demos, give the image demo its own
