@@ -7,6 +7,25 @@ Newest entry first. Repository convention kept in every commit: author and commi
 
 ---
 
+## 2026-12-16 — Speech demo: grey out unmarked faces  (commit `17cb586`)
+
+Requested by the supervisor. **Only `dist/speech/app.js` and `dist/speech/style.css` changed**; the interaction of
+`698c100` is unchanged.
+
+- Before an original is chosen, all 20 faces are in colour.
+- After the first click, every face that is not marked (original / generated / real recording) turns grey and faint
+  (`.grid.has-from`, CSS `grayscale(1)`, opacity .4, 0.25 s transition). A face keeps its colour while hovered,
+  keyboard-focused or playing.
+- Speaker labels (rows) and emotion labels (columns) fade the same way; only the rows and columns of marked faces
+  stay coloured (`.rowh.on`, `.colh.on`, set in `render()`).
+- Clear all brings every face back to colour.
+- Phones (< 620 px): the status bar text ("Original → Generated") now wraps instead of being cut off.
+- Tried and dropped (never pushed): "click a marked face again to unselect it".
+
+Checked locally: desktop light and dark, phone width; no console errors.
+
+---
+
 ## 2026-12-16 — Speech demo: one face grid instead of three panels  (commit `698c100`)
 
 Requested by the supervisor: merge the three panels of the speech demo ("Who is speaking", "Turn it into",
