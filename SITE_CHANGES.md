@@ -7,6 +7,16 @@ Newest entry first. Repository convention kept in every commit: author and commi
 
 ---
 
+## 2026-12-16 — Speech demo: keep the "not recorded" hatch when greyed out  (commit `52baf44`)
+
+Fix for `17cb586`. After the first click, the grey-out rule
+(`.grid.has-from .cell:not(.from):not(.gen):not(.real) { background: var(--bg) }`) out-ranked the hatch rule, so
+josh angry / josh disgusted lost their diagonal hatch and looked like normal grey faces. The hatch rule is now
+`.grid.has-from .cell.missing:not(.from):not(.gen):not(.real)` (higher specificity). Once one of them is
+double-clicked (generated) it shows the generated fill instead; its "A" badge stays. Only `dist/speech/style.css`.
+
+---
+
 ## 2026-12-16 — Speech demo: grey out unmarked faces  (commit `17cb586`)
 
 Requested by the supervisor. **Only `dist/speech/app.js` and `dist/speech/style.css` changed**; the interaction of
